@@ -21,6 +21,9 @@ for (const repo of repos) {
 for (const repo of repos) {
   console.log('Testing', repo);
   try {
+    if (repo === 'web') {
+      execFileSync('pnpm', ['build'], { cwd: resolve(root, repo), stdio: 'inherit' });
+    }
     process.stdout.write(run(repo, ['--test']));
   } catch (error) {
     process.stderr.write(error.stdout ?? '');

@@ -10,14 +10,16 @@ Multi-repository environment, shared design system and GitHub maintenance tools 
 
 **Early development — establishing the foundations.**
 
-Use the local checks to exercise both cross-repository experiments. See the bootstrap report for remote verification and outstanding work.
+Use the local checks to exercise both cross-repository experiments. See the [bootstrap report](BOOTSTRAP_REPORT.md) for remote verification and outstanding work.
 
 ## Development
 
-Use Node.js 22 or later. You also need Git and pnpm. Run the checkout helper without flags first to review destinations.
+Use Node.js 22.23.4 or a newer even-numbered release. You also need Git and pnpm. Run the checkout helper without flags first to review destinations.
 
 ```sh
+node tools/checkout.mjs
 node tools/checkout.mjs --apply
+pnpm --dir ../web install --frozen-lockfile
 pnpm test
 pnpm check
 ```
