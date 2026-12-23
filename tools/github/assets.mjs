@@ -36,11 +36,16 @@ function raster(path,body,w,h,background) {
   const data = execFileSync('magick',['-background',background,'-density','384','svg:-','-resize',w+'x'+h+'!','-strip','-define','png:exclude-chunks=date,time','png24:-'],{input:body,maxBuffer:16000000})
   put(path,data)
 }
+// Embedded SVG images inherit the chosen page color-scheme, including manual overrides.
+function webImage(body) {
+  const style = '<style>svg{color:'+ink+'}@media (prefers-color-scheme:dark){svg{color:'+paper+'}}</style>'
+  return body.replace('</title>','</title>'+style).replaceAll('fill="'+ink+'"','fill="currentColor"').replaceAll('stroke="'+ink+'"','stroke="currentColor"')
+}
 const symbol = svg(16,16,'Tasc symbol',mark(ink))
 const wordmark = svg(278,102,'tasc.',word(ink))
 for (const [name,body] of Object.entries({symbol,wordmark})) {
   put(design+name+'.svg',body)
-  put('web/public/'+name+'.svg',body)
+  put('web/public/'+name+'.svg',webImage(body))
   put('.github/profile/assets/'+name+'.svg',body)
 }
 put(design+'symbol-mono.svg',svg(16,16,'Tasc in slate',mark(ink)))
@@ -73,6 +78,7 @@ function motif(index,fg,bg) {
   let body=''
   for (let y=-4;y<=4;y++) for(let x=-4;x<=4;x++) {
     const on=tests[index](x,y), size=on?36:6
+    if (!on && !bg && (x || y)) continue
     body+=block(202+46*x-size/2,202+46*y-size/2,size,size,x===0&&y===0?accent:on?fg:bg)
   }
   return body
@@ -117,7 +123,8 @@ for (const [i,r] of repos.entries()) {
   const name = tileName(r)
   const badge = svg(512,512,'Tasc / '+r.title,subsystem(i))
   put(design+'identity/'+name+'.svg',badge)
-  put('web/public/identity/'+name+'.svg',badge)
+  const adaptive = svg(512,512,'Tasc / '+r.title,group(54,54,1,motif(i,ink,null)))
+  put('web/public/identity/'+name+'.svg',webImage(adaptive))
   const [fg,bg] = i%2 ? [ink,paper] : [paper,ink]
   const panel = svg(width,height,'Tasc / '+r.title,block(0,0,width,height,bg)+
     group(94,90,0.68,word(fg))+group(774,118,1,motif(i,fg,'#838783'))+
