@@ -1,0 +1,25 @@
+# Maintaining tasc-run
+
+Use Node.js 22+, pnpm, GitHub CLI signed in to github.com as an active owner of **tasc-run**, Git and ImageMagick 7. Check out the siblings first as described in [local development](../../docs/index.md). Commands run from Workspace. Do not put credentials in the repository.
+
+| Command | Scope |
+| --- | --- |
+| `pnpm github:doctor` | Read the organization, role, repository settings, topics, private reporting and labels. |
+| `pnpm github:bootstrap` | Preview the additive plan, including missing public repositories. Append `--apply` to execute. Populate sources through reviewed Git commits. |
+| `pnpm github:sync` | Preview missing metadata on existing repositories. Append `--apply` to fill empty values, enable private reporting and community Discussions, add topics and add labels. |
+| `pnpm github:assets` | Rebuild local generated files in Workspace, Web and the community profile from [the design system](../../design-system/README.md). Review all three diffs before publishing. |
+| `pnpm github:verify` | Read the same configuration and compare published README, docs and profile assets with local files. A nonzero exit means missing data, drift or access failure. |
+| `node tools/github/roadmap.mjs` | Check the curated issue set. Entries with published numbers are matched by exact URL. Use `--apply` only for reviewed new entries, record each returned number before another run. |
+
+No command changes public email, DNS, a personal profile, project visibility, existing differing labels, nonempty descriptions or unrelated topics. All changes to existing values need review. The live checks target github.com and verify the numeric organization identity. Read the full console result after an interrupted run and reconcile any writes before retrying.
+
+## Browser verification
+
+The organization configuration records desired pins, categories, project fields and workflow order. Check those in the authenticated interface. The metadata CLI cannot prove image uploads, project settings or rendered layout.
+
+- [Organization profile](https://github.com/organizations/tasc-run/settings/profile) → Upload new picture → `design-system/avatar-512.png`.
+- [Public overview](https://github.com/tasc-run) → View as Public → Customize pins. Select the six names in configuration order and drag to reorder if needed.
+- Repository → Settings → General → Social preview → Edit → Upload an image. Use `design-system/previews/<repository>.png`, with `community.png` for .github.
+- [Community Discussions](https://github.com/tasc-run/.github/discussions) → edit Categories. Use Announcements for updates, Q&A for Developer support and open-ended discussion for the other topics. Select .github under [organization Discussions](https://github.com/organizations/tasc-run/settings/discussions).
+- [Roadmap](https://github.com/orgs/tasc-run/projects/1) → Settings → Fields. Status is a single select. Show the built-in Milestone field in the table. Use Add item and each canonical issue URL. Never import all open issues blindly.
+- Inspect [the public profile](https://github.com/tasc-run) signed out, on desktop and a narrow screen, in both color schemes. Check the actual avatar, image responses, pin order, repository links, website, project access and status claims. Record the results in [the bootstrap report](../../BOOTSTRAP_REPORT.md).

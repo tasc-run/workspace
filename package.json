@@ -1,0 +1,14 @@
+{
+  "name": "tasc-workspace",
+  "private": true,
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "github:bootstrap": "node tools/github/sync.mjs bootstrap",
+    "github:sync": "node tools/github/sync.mjs sync",
+    "github:doctor": "node tools/github/sync.mjs doctor",
+    "github:assets": "node tools/github/assets.mjs",
+    "github:verify": "node tools/github/sync.mjs verify",
+    "test": "node --test",
+    "check": "node tools/check.mjs"
+  }
+}

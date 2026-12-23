@@ -1,0 +1,18 @@
+{
+  "architecture":["50428d","System boundaries and architecture decisions"],
+  "rfc":["6942a5","Public design proposals and review"],
+  "firmware":["265f65","Boot, drivers and native services"],
+  "wasm":["5143ac","WebAssembly execution and interfaces"],
+  "compiler":["444b85","Compilation and build tooling"],
+  "ui":["c0e0ec","User interface behavior and components"],
+  "design":["eeaa87","Visual language and interaction design"],
+  "accessibility":["f143ab","Barrier affecting people with disabilities"],
+  "hardware":["c56a34","Device integration and physical validation"],
+  "companion":["367dae","Companion apps and connections"],
+  "gateway":["164065","Personal gateway and optional services"],
+  "security":["a32735","Public security improvements only"],
+  "documentation":["0075ca","Improvements or additions to documentation"],
+  "good first issue":["7057ff","Good for newcomers"],
+  "help wanted":["008672","Extra attention is needed"],
+  "blocked":["b60205","Waiting for a documented dependency"]
+}

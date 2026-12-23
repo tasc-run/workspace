@@ -1,0 +1,26 @@
+[
+  {
+    "repo": "core",
+    "number": 1,
+    "key": "board-baseline",
+    "title": "Document the T-Deck Pro validation protocol and capture a first board run",
+    "labels": ["hardware", "firmware"],
+    "body": "The host inspector gives us no evidence about the reference device. Establish a reproducible baseline on a physical LILYGO T-Deck Pro before claiming support.\n\n- [ ] Document board revision, toolchain, firmware source and exact build, flash and recovery steps. Identify any vendor demo used as a baseline.\n- [ ] Record boot, display refresh and keyboard checks with expected and observed results. Include the power source and measurement method for available memory and power readings.\n- [ ] Attach a redacted log or photo from one physical board. Mark untested items and failures explicitly, and distinguish baseline observations from Tasc firmware support."
+  },
+  {
+    "repo": "specs",
+    "number": 1,
+    "key": "missing-applications",
+    "title": "Review how a cartridge should handle missing applications in RFC 0001",
+    "labels": ["rfc", "architecture"],
+    "body": "The [draft manifest](https://github.com/tasc-run/specs/blob/main/rfcs/0001-cartridge-manifest.md) preserves order but leaves missing applications unresolved. What should happen when Field Notes references notes and clock, but only notes is present offline?\n\n- [ ] Compare rejecting the selection, skipping missing IDs and showing unavailable entries. Include the case where every ID is missing.\n- [ ] Document the chosen behavior and trade-offs in the draft after public review. Keep manifest validity separate from local availability and avoid implicit network access.\n- [ ] Provide worked examples with expected order and user-visible outcomes for complete, partial and empty inventories."
+  },
+  {
+    "repo": "link",
+    "number": 1,
+    "key": "stale-preview",
+    "title": "Detect stale responses in the offline sync preview",
+    "labels": ["companion"],
+    "body": "The preview checks item IDs and order. A response for an older revision can still match the same IDs. Reproduce this by changing the notes revision in a copy of the sample inventory while keeping the original response.\n\n- [ ] Add a regression test where a base or revision changes between request and preview without changing item IDs.\n- [ ] Detect the stale response and give the caller a clear way to request a fresh preview. Coordinate any protocol change with [Gateway](https://github.com/tasc-run/gateway) and document compatibility.\n- [ ] Keep valid offline previews working. Verify that neither path changes local data or transmits document content."
+  }
+]

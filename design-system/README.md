@@ -1,0 +1,9 @@
+# Tasc identity
+
+The wordmark uses Helvetica Neue Bold with optical spacing and a round stop. Each adjacent letter has at least 20 units of horizontal separation at 1000 units per em. The circular stop sits beside the curve of the c.
+
+The symbol pairs a lowercase t with a 110-unit circular stop aligned to the flat end of the foot. A rounded 16-unit square frames the pair. Its optical centre sits slightly right of the geometric centre to compensate for the vertical stem. The avatar keeps a 64-pixel safe area on a 512-pixel canvas.
+
+Use `symbol.svg` on paper, `symbol-inverted.svg` on ink and `symbol-mono.svg` for one-colour output. The PNG avatars include their own opaque background. Check `avatar-16.png` at native size. These are digital previews. Embedded legibility still requires a physical display check.
+
+The brand strings are stored as paths in `outlines.json`. To regenerate them on macOS with a licensed local copy of Helvetica Neue Bold, run `swift outline.swift HelveticaNeue-Bold > outlines.new.json`, compare the result, then replace `outlines.json` if intended. No font files are included. Run `pnpm github:assets` from Workspace to render the full set. The preview typeface defaults to Arial Bold on macOS. Set `TASC_PREVIEW_FONT` to an installed bold sans-serif font file on other systems.
