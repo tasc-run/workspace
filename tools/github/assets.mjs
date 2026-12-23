@@ -43,7 +43,7 @@ for (const [name,body] of Object.entries({symbol,wordmark})) {
   put('web/public/'+name+'.svg',body)
   put('.github/profile/assets/'+name+'.svg',body)
 }
-put(design+'symbol-mono.svg',svg(16,16,'Tasc in black',mark('#000000')))
+put(design+'symbol-mono.svg',svg(16,16,'Tasc in slate',mark(ink)))
 put(design+'symbol-inverted.svg',svg(16,16,'Tasc in white',mark('#ffffff')))
 const tile = svg(512,512,'Tasc',block(0,0,512,512,ink)+group(64,64,24,mark(paper)))
 put(design+'avatar.svg',tile)
@@ -81,12 +81,17 @@ profile('banner',1080,304,'tasc. One device. Many identities.',
   block(0,0,1080,304,ink)+group(60,77,1.42,word(paper))+
   group(752,34,0.58,motif(0,paper,'#797b75'))+
   block(606,42,1,220,'#545753')+group(642,125,3.4,mark(paper)))
-profile('ecosystem',720,268,'Workspace brings together the platform, services and documentation.',
-  block(0,0,720,268,paper)+block(24,22,672,56,ink)+text(40,59,28,'Workspace',paper,700)+
-  [0,1,2].map((i)=>block(132+i*228,78,2,150,ink)).join('')+
-  ['Core','Registry','Link','Specs','Web','Gateway'].map((n,i)=>{
-    const x=24+(i%3)*228,y=102+Math.floor(i/3)*78
-    return block(x,y,216,58,'#dedfd8')+text(x+16,y+39,28,n,ink,600)
+const tileName = repo => repo.name === '.github' ? 'community' : repo.name
+const subsystem = i => {
+  const bg = i%2 ? paper : ink
+  const fg = i%2 ? ink : paper
+  return block(0,0,512,512,bg)+group(54,54,1,motif(i,fg,'#838783'))
+}
+profile('ecosystem',720,416,'The eight Tasc subsystem marks',
+  block(0,0,720,416,paper)+repos.map((repo,i) => {
+    const x=(i%2)*360,y=Math.floor(i/2)*104
+    return block(x,y,360,104,i%2 ? paper : ink)+group(x+9,y+8,88/512,subsystem(i))+
+      text(x+112,y+63,32,repo.title,i%2 ? ink : paper,700)
   }).join(''))
 const stack = [
   'TSX-to-WASM compiler','Installable applications','WebAssembly runtime',
@@ -109,7 +114,10 @@ profile('architecture',720,635,'Proposed architecture. Dashed connectors indicat
 const face = process.env.TASC_PREVIEW_FONT || '/System/Library/Fonts/Supplemental/Arial Bold.ttf'
 const [width,height]=preview
 for (const [i,r] of repos.entries()) {
-  const name = r.name === '.github' ? 'community' : r.name
+  const name = tileName(r)
+  const badge = svg(512,512,'Tasc / '+r.title,subsystem(i))
+  put(design+'identity/'+name+'.svg',badge)
+  put('web/public/identity/'+name+'.svg',badge)
   const [fg,bg] = i%2 ? [ink,paper] : [paper,ink]
   const panel = svg(width,height,'Tasc / '+r.title,block(0,0,width,height,bg)+
     group(94,90,0.68,word(fg))+group(774,118,1,motif(i,fg,'#838783'))+

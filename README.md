@@ -1,3 +1,5 @@
+<img align="right" width="76" height="76" alt="" src="design-system/identity/workspace.svg">
+
 # Tasc / Workspace
 
 Multi-repository environment, shared design system and GitHub maintenance tools for Tasc.

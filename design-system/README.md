@@ -7,3 +7,7 @@ The symbol pairs a lowercase t with a 110-unit circular stop aligned to the flat
 Use `symbol.svg` on paper, `symbol-inverted.svg` on ink and `symbol-mono.svg` for one-colour output. The PNG avatars include their own opaque background. Check `avatar-16.png` at native size. These are digital previews. Embedded legibility still requires a physical display check.
 
 The brand strings are stored as paths in `outlines.json`. To regenerate them on macOS with a licensed local copy of Helvetica Neue Bold, run `swift outline.swift HelveticaNeue-Bold > outlines.new.json`, compare the result, then replace `outlines.json` if intended. No font files are included. Run `pnpm github:assets` from Workspace to render the full set. The preview typeface defaults to Arial Bold on macOS. Set `TASC_PREVIEW_FONT` to an installed bold sans-serif font file on other systems.
+
+## Subsystems
+
+Use the eight [square SVGs](identity/) alongside their names. The same 9 × 9 grid and orange registration point connect the designs. Core uses a perimeter, Specs uses a document, Registry uses a set of packages, Link uses two diagonals, Gateway uses a compass, Workspace uses parallel stripes, Web uses a globe and Community uses a diamond. Preserve the supplied backgrounds on both light and dark surfaces. The palette uses slate `#303638`, paper `#f7f6ef` and signal orange `#ff5626`. The main organization mark remains monochrome.
