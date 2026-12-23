@@ -95,7 +95,7 @@ const stack = [
 profile('architecture',720,635,'Proposed architecture. Dashed connectors indicate optional services. Hardware validation is pending.',
   block(0,0,720,635,paper)+text(26,45,26,'Target architecture  /  planned',ink,700)+
   block(207,96,3,452,ink)+
-  '<path d="M383 197H570V485H384" fill="none" stroke="#525651" stroke-width="3" stroke-dasharray="7 6"/>'+
+  '<path d="M383 197H570V453H416V386H383" fill="none" stroke="#525651" stroke-width="3" stroke-dasharray="7 6"/>'+
   stack.map((label,i)=>{
     const y=70+i*94
     return block(24,y,374,69,ink)+text(38,y+44,26,label,paper,600)
