@@ -10,7 +10,7 @@ x-node: &node
   working_dir: /project
 
 x-idf: &idf
-  image: tasc-local/firmware:idf-6.1.1
+  image: tasc-local/firmware:dual-idf-6.1.1
   build: ../core/docker/firmware
   pull_policy: never
   profiles: [firmware]
@@ -21,6 +21,7 @@ x-idf: &idf
   environment:
     HOME: /tmp
     USER: tasc
+    TASC_CORE: "${TASC_CORE:-rust}"
     PYTHONUNBUFFERED: "1"
     CMAKE_BUILD_PARALLEL_LEVEL: "4"
   volumes:
@@ -49,7 +50,7 @@ services:
   firmware:
     <<: *idf
     network_mode: none
-    command: ["idf.py", "build"]
+    command: ["idf.py", "-B", "build/${TASC_CORE:-rust}", "-DTASC_CORE=${TASC_CORE:-rust}", "build"]
 
   emulator:
     <<: *idf

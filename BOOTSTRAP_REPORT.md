@@ -83,6 +83,22 @@ Local verification on the `experiment/notes-qemu` branches. No deployment, GitHu
 - The simulator, monitor UI, site theme, product modules and their tests now use TypeScript. Node.js runs the CLI utilities and the QEMU monitor. ESP-IDF still uses its official Python tools. Strict TypeScript checks, Astro build, 64 Node tests and all 12 manifest vectors passed locally. The simulator still reads and writes `tasc.simulator.v1`.
 - WebKit at 393 and 1440 pixels verified editing, restart, exact framebuffer equality, size checks and clearing in the monitor. The simulator retained a note across a cartridge switch and reload. The monitor rejected invalid origins, oversized requests and stale edits. Local screenshots are outside Git at `output/playwright/notes-restored-{393,1440}.png`.
 
+## Selectable Core implementations, 24 December 2026
+
+Local implementation on `experiment/notes-qemu` in Core, Specs and Workspace. The earlier codec experiment has been superseded. Rust is the reference and default. TinyGo is experimental. The two implementations now handle the complete current shell state, command dispatch, navigation, validation, edits and commit verification. Both link against the same C drivers. See Specs decision `0002-selectable-core.md`.
+
+| Linux ARM64 Docker build | Application bytes | ELF prefix | First boot free heap | With note |
+| --- | ---: | --- | ---: | ---: |
+| Rust | 173,312 | `015abdef` | 381,796 | 381,632 |
+| TinyGo | 172,848 | `960e3e3d` | 381,796 | 381,632 |
+
+- Both host implementations passed the same C harness with simulated storage failures and readback mismatches. The first TinyGo build needed a runtime allocation for state initialization. Resetting the caller-owned state in place fixed the Xtensa link. An import check now rejects unexpected native dependencies.
+- `pnpm firmware:test` ran with network disabled inside Docker. Both images passed independent UART, input, framebuffer, reset and cold-boot checks. On one isolated flash, Rust wrote 47 bytes, TinyGo verified them and wrote 512, Rust confirmed and cleared them, and TinyGo confirmed deletion. The UART navigation trace and deterministic frames matched across four QEMU processes.
+- Verified the Rust and TinyGo console and monitor entry points. WebKit at 1440 and 393 pixels checked both directions, canceled a switch with unsaved edits and verified the restored screen. Screenshots are in `output/playwright/dual-{rust,tinygo}-{1440,393}.png`. The monitor rejected an invalid Core, a cross-origin request and a stale choice. Stopping only the isolated test QEMU process also stopped its monitor.
+- Both `firmware:apps --core rust` and `firmware:apps --core tinygo` passed. Rust and Go WebAssembly still run on Node.js. The tests verify firmware storage across guest languages.
+- Static checks, Rust tests, Go tests, both shared driver runs, 65 Node tests, the site build and all 12 manifest vectors passed locally. The CI job now builds both images and runs the shared suite. Remote CI and Linux AMD64 remain unverified. The Xtensa linker reported missing GNU stack notes in toolchain objects. QEMU continued to report the known RTC calibration warning and reached the ready state.
+- No physical firmware installation, changes to GitHub settings or production deployment were performed.
+
 ## Remaining checks
 
 1. **Webmail.** Cloudflare’s account dashboard and the private inbox use separate sign-ins. The inbox requires an Access code. Once signed in, open the test thread and check the Reply sender and recipient without sending a duplicate. The mail delivery test already passed.

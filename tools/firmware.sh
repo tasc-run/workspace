@@ -6,18 +6,36 @@ if [ ! -f ../core/firmware/CMakeLists.txt ]; then
     exit 1
 fi
 
+mode=${1:-}
+if [ "$#" -gt 0 ]; then shift; fi
+if [ "${1:-}" = -- ]; then shift; fi
+selected=${TASC_CORE-}
+case "$#:${1-}" in
+    0:) ;;
+    1:--core=*) selected=${1#--core=} ;;
+    2:--core) selected=$2 ;;
+    *) echo 'Usage: pnpm firmware:<command> [--core rust|tinygo]' >&2; exit 2 ;;
+esac
+if [ "$#" -gt 0 ] && [ -z "$selected" ]; then echo 'Missing Core name' >&2; exit 2; fi
+TASC_CORE=${selected:-rust}
+case "$TASC_CORE" in
+    rust|tinygo) ;;
+    *) echo 'Expected --core rust or --core tinygo' >&2; exit 2 ;;
+esac
+export TASC_CORE
+
 # The checkout owner must create and write the bind mount on native Linux.
 mkdir -p ../core/firmware/build
 TASC_BUILD_USER="$(id -u):$(id -g)"
 export TASC_BUILD_USER
 
-case "$1" in
+case "$mode" in
     build)
-        docker compose run --rm --build -T firmware idf.py build
+        docker compose run --rm --build -T firmware
         echo 'QEMU only. Do not flash these binaries to a physical device.'
         ;;
     test)
-        exec docker compose run --rm --build -T firmware sh -ec 'sh test/run.sh && node /emulator/smoke.mjs'
+        exec docker compose run --rm --build -T firmware sh -ec 'sh test/run.sh && node /emulator/smoke.mjs "$1"' sh "${selected:-both}"
         ;;
     apps)
         apps="$PWD/../core/experiments/notes-wasm"
@@ -32,12 +50,12 @@ case "$1" in
         exec docker compose run --rm --build -v "$PWD/.qemu:/data" firmware flock -n /data/terminal.lock node /emulator/flash.mjs
         ;;
     debug)
-        exec docker compose run --rm --build firmware idf.py qemu --qemu-extra-args='-nic none' gdb -x /qemu.gdbinit
+        exec docker compose run --rm --build firmware idf.py -B "build/$TASC_CORE" "-DTASC_CORE=$TASC_CORE" qemu --qemu-extra-args='-nic none' gdb -x /qemu.gdbinit
         ;;
     screen)
         mkdir -p -m 700 .qemu
         docker compose up --build --force-recreate -d --wait emulator
-        echo 'Tasc QEMU  http://127.0.0.1:4178/'
+        echo "Tasc QEMU · $TASC_CORE  http://127.0.0.1:4178/"
         ;;
     *)
         echo 'Expected build, test, apps, emulate, debug or screen.' >&2

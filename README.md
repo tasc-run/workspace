@@ -10,7 +10,7 @@ Multi-repository environment, shared design system and GitHub maintenance tools 
 
 **Early development — establishing the foundations.**
 
-With Docker Compose and Core checked out alongside Workspace, run `pnpm dev` for the [interactive simulator](http://127.0.0.1:4177) or `pnpm firmware:screen` for [live ESP32-S3 firmware in QEMU](http://127.0.0.1:4178). See the [local guide](docs/index.md#run-tasc-locally) and [bootstrap report](BOOTSTRAP_REPORT.md). Physical hardware support remains unverified.
+With Docker Compose and Core checked out alongside Workspace, run `pnpm dev` for the [interactive simulator](http://127.0.0.1:4177) or `pnpm firmware:screen` for [live ESP32-S3 firmware in QEMU](http://127.0.0.1:4178). Rust is the reference Core. Choose TinyGo in the monitor or start the experimental Core with `pnpm firmware:screen --core tinygo`. See the [local guide](docs/index.md#run-tasc-locally) and [bootstrap report](BOOTSTRAP_REPORT.md). Physical hardware support remains unverified.
 
 ## Development
 
