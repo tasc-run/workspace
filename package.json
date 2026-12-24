@@ -5,6 +5,7 @@
   "scripts": {
     "github:bootstrap": "node tools/github/sync.mjs bootstrap",
     "github:sync": "node tools/github/sync.mjs sync",
+    "github:main": "node tools/github/main.mjs",
     "github:doctor": "node tools/github/sync.mjs doctor",
     "github:assets": "node tools/github/assets.mjs",
     "github:verify": "node tools/github/sync.mjs verify && node tools/github/public.mjs",

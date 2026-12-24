@@ -5,7 +5,7 @@ const json = path => JSON.parse(readFileSync(local(path)))
 const {font,control,select,button,row,status,focus,states} = json('core/src/ui/components.json')
 const palette = json('core/src/themes.json')
 const check = process.argv.includes('--check')
-const out = local('web/public/components.css')
+
 const scheme = mode => {
   const {canvas,foreground,accent} = palette[mode]
   const {line,muted,focus} = states[mode]
@@ -53,8 +53,14 @@ ${scheme('dark').split('\n').map(line => '  ' + line).join('\n')}
   }
 }
 `
-if (!existsSync(out) || readFileSync(out, 'utf8') !== css) {
-  if (check) throw new Error('Web and Core UI differ. Run pnpm ui:sync and review the generated CSS.')
-  writeFileSync(out, css)
+const files = [
+  ['web/public/components.css', css],
+  ['web/src/components/arrows.json', readFileSync(local('core/src/ui/arrows.json'), 'utf8')],
+]
+for (const [file, content] of files) {
+  const out = local(file)
+  if (existsSync(out) && readFileSync(out, 'utf8') === content) continue
+  if (check) throw new Error(file + ' differs from Core. Run pnpm ui:sync and review the generated files.')
+  writeFileSync(out, content)
 }
-console.log('Web component tokens match Core')
+console.log('Web component tokens and arrows match Core')

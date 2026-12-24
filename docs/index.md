@@ -35,7 +35,7 @@ pnpm check
   manifest, checks the generated catalog and compares the complete offline
   Link → Gateway → Link preview against fixtures in both repositories.
 
-Use `pnpm ui:sync` to regenerate `../web/public/components.css` from the Core
+Use `pnpm ui:sync` to regenerate Web’s CSS tokens and SVG arrow paths from the Core
 [controls](https://github.com/tasc-run/core/tree/main/src/ui) and theme palette.
 Review the generated change in Web. This keeps Web buildable on its own.
 
