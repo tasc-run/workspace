@@ -10,14 +10,14 @@ The brand strings are stored as paths in `outlines.json`. To regenerate them on 
 
 ## Tasc Terminal
 
-The [Core simulator](https://sim.tasc.run/core/) and firmware use one monospace face and type scale throughout the system. Open **Home → Settings** for 12, 14, 15 (default) or 17 px and System, Light or Dark. Titles are one step larger, captions stay at least 12 px and actions use the body size. **Display** adjusts the entire device independently.
+The [Core simulator](https://sim.tasc.run/core/) and firmware use one monospace face and type scale throughout the system. Open **Home → Settings** for 12, 14, 15 (default) or 17 px and System, Light or Dark. Titles are one step larger, captions stay at least 12 px and actions use the body size. **Device & display** shows the simulated model’s available features and adjusts the scale of the whole device.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="terminal/system-dark.png">
   <img src="terminal/system-light.png" alt="Home, Status, About and Notes at 15 pixels with the same title, labels, menu and controls.">
 </picture>
 
-Compare all four sizes on Home in [light](terminal/home-light.png) or [dark](terminal/home-dark.png) mode. These captures come from [System Core](https://github.com/tasc-run/core/tree/0d1f7175988f57f430fc4d3058d56a6876b31ab3/firmware/fonts) at native resolution. Home's selectable rows are 44, 46, 48 and 50 panel pixels tall. The physical key legends and the boot wordmark stay fixed.
+Compare all four sizes on Home in [light](terminal/home-light.png) or [dark](terminal/home-dark.png) mode. These captures come from [System Core](https://github.com/tasc-run/core/tree/ddd65e0cfcde777373759918c836c1fde34d50b6/firmware/fonts) at native resolution. Home's selectable rows are 44, 46, 48 and 50 panel pixels tall. The physical key legends and the boot wordmark stay fixed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="terminal/settings-dark.png">
