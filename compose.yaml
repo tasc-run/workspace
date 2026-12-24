@@ -31,6 +31,7 @@ x-idf: &idf
     - &monitor ../core/tools/emulator:/emulator:ro
     - &simulator ../core/simulator:/simulator:ro
     - ../core/examples/calculator/dist:/examples/calculator/dist:ro
+    - ../core/examples/ledger/dist:/examples/ledger/dist:ro
     - ./tools/qemu.gdbinit:/qemu.gdbinit:ro
 
 services:
@@ -41,6 +42,7 @@ services:
       - ../core/src:/project/src:ro
       - ../core/firmware/drivers:/project/firmware/drivers:ro
       - ../core/examples/calculator/dist:/project/examples/calculator/dist:ro
+      - ../core/examples/ledger/dist:/project/examples/ledger/dist:ro
       - ../core/firmware/apps/timer.tasc:/project/firmware/apps/timer.tasc:ro
       - ../core/firmware/apps/timer-go.tasc:/project/firmware/apps/timer-go.tasc:ro
       - ../core/simulator:/project/simulator:ro
@@ -66,6 +68,7 @@ services:
       - *build
       - *monitor
       - ../core/examples/calculator/dist:/examples/calculator/dist:ro
+      - ../core/examples/ledger/dist:/examples/ledger/dist:ro
       - *simulator
       - ./.qemu:/data
     ports: ["127.0.0.1:4178:4178"]

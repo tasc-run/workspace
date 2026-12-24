@@ -7,6 +7,7 @@
     "dev:web": "docker compose up web",
     "dev:stop": "docker compose --profile '*' down",
     "tasc": "../core/sdk/tasc",
+    "firmware:pages": "sh tools/firmware.sh pages",
     "firmware:sqlite": "sh tools/firmware.sh sqlite",
     "firmware:widgets": "sh tools/firmware.sh widgets",
     "firmware:build": "sh tools/firmware.sh build",

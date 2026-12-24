@@ -42,6 +42,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:ui` | Compare the boot logo, Home, Status, About, Notes, Settings, Device, Power, Sleep and Timer in WebAssembly and local QEMU with the same input data on temporary flash. Check [Tasc Terminal](https://github.com/tasc-run/core/tree/main/firmware/fonts) at 12, 14, 15 and 17 px with both cores. |
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
+| `pnpm firmware:pages` | Load Ledger on disposable flash with both frozen SQL3 builds. Verify 256 entries after restart, guest and Core changes. Set `TASC_DB_STRESS=1` for 100 extra edits per app and Core pairing. |
 | `pnpm firmware:sqlite` | Inspect Calculator’s private SQLite rows after update and reboot. Test isolation, removal and migration and measure heap on both existing QEMU builds. Use `TASC_DB_STRESS=1 pnpm firmware:sqlite` to add 100 saves per guest and Core. |
 | `pnpm firmware:widgets` | Test Calculator on both existing QEMU builds with read-only images. Run `pnpm firmware:test` once first to prepare compatible images. |
 | `pnpm firmware:manager` | Exercise installation, updates, removal, recovery and Core changes on temporary QEMU devices. |

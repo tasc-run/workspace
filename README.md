@@ -14,6 +14,8 @@ Try [Cartridges](https://sim.tasc.run/) or [Core in WebAssembly](https://sim.tas
 
 Compare [Calculator’s native and web controls](https://ui.tasc.run/), [run Calculator in System Core](https://sim.tasc.run/core/?app=calculator) or use the [app SDK](docs/index.md#calculator-and-the-app-sdk) to create a Rust or Go app. Once both compatible images are built, `pnpm firmware:widgets` runs the Calculator upgrade and private history tests on disposable flash with a read-only firmware mount. `pnpm firmware:sqlite` checks the [private databases](https://github.com/tasc-run/core/blob/main/docs/sqlite.md), versioned migrations, typed queries, isolation and memory use on both cores.
 
+[Try Ledger](https://sim.tasc.run/core/?app=ledger) to explore the paged storage API. Run `pnpm firmware:pages` for a 256-entry private SQLite file on both QEMU builds. Use `TASC_DB_STRESS=1 pnpm firmware:pages` for repeated edits and memory samples.
+
 With Docker Compose and Core checked out alongside Workspace, run `pnpm dev` for the [interactive simulator](http://127.0.0.1:4177) or `pnpm firmware:screen` for [live ESP32-S3 firmware in QEMU](http://127.0.0.1:4178). Rust is the reference Core. Choose TinyGo in the monitor or start the experimental Core with `pnpm firmware:screen --core tinygo`. See the [local guide](docs/index.md#run-tasc-locally) and [bootstrap report](BOOTSTRAP_REPORT.md). Physical hardware support remains unverified.
 
 Use `pnpm app:examples` to generate two local releases for [App Manager](docs/index.md#app-manager). Run `pnpm firmware:manager` to test installation, updates and removal on both cores without touching your saved device.

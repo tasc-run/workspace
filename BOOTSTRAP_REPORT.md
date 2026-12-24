@@ -319,6 +319,43 @@ The query sequence peaked at 19,304 bytes inside SQLite. Live SQLite allocations
 
 [Core CI](https://github.com/tasc-run/core/actions/runs/51666812776) reproduces the standard tests on new builds. These measurements cover QEMU. Physical flash wear, power interruption and latency remain unverified. The data is unencrypted and these builds are for emulation only.
 
+## Paged SQLite storage, 24 December 2026
+
+[Core 0da75b1](https://github.com/tasc-run/core/commit/0da75b112e85b2e4161565377561a4247cdbe7cf) and [Specs 7712516](https://github.com/tasc-run/specs/commit/77125165f0cfe53eae904298357fe0e149a4fd69) add SQL3. A Rust or Go guest can select one of 2–8 logical pages. Each page contains up to 512 bytes across the same typed tables. Each query sees the selected page. Unsaved changes block page switches. Existing single-window apps still run.
+
+[Ledger](https://github.com/tasc-run/core/tree/main/examples/ledger) stores 256 synthetic rows of 16 bytes each. [Try it in System Core](https://sim.tasc.run/core/?app=ledger). Select **8**, **Set**, **+1**, **1st**, reload and select **8** again. The first balance on that page should be `10000002251`. Browser storage is separate from the SQLite file in local QEMU.
+
+### Persistence and memory
+
+From Workspace, build both cores once with `pnpm firmware:test`. Run `pnpm firmware:pages` or `TASC_DB_STRESS=1 pnpm firmware:pages` against read-only images. The [92 measurements](docs/measurements/2026-12-24-sql3.csv) cover the extended run.
+
+- Installed Rust v1 (1,732 bytes) and Go v2 (3,858 bytes) independently on each Core. Each filled eight pages and edited three selected rows. Each also made 100 additional single-row edits, alternating pages. An independent host SQLite connection compared all 256 rows and ran an integrity check on the stored image at the checkpoints.
+- Rebooted each app, ran typed queries in nonsequential page order, updated Rust to Go on shared disposable flash and switched Core in each direction. All 128 checked queries returned the expected balances. The read sequences left both database banks byte-identical.
+- Read-only changes blocked page switches until the first saving grant. A failed stage or commit left the prior checkpoint readable in the host tests. A deliberately dense four-table layout reached the physical bank limit, preserving three complete logical pages in a 13,312-byte file. The storage and pager tests passed with AddressSanitizer and UndefinedBehaviorSanitizer.
+- The guest window stayed at 512 bytes while the logical data reached 4,096 bytes. The SQLite file grew from 2,048 to 7,168 bytes during filling and to 8,192 after editing. The window size excludes the page-zero copy, cursor, stack and SQLite cache. A successful save still copies unchanged file blocks to the inactive bank. See [the storage design](https://github.com/tasc-run/core/blob/main/docs/sqlite.md#paged-access-with-ledger).
+
+| Bytes, identical on both cores | Ledger Rust | Ledger Go |
+| --- | ---: | ---: |
+| Free heap at fills 1 and 8 | 175,852 | 165,428 |
+| Free heap at every tenth additional edit | 175,720 | 165,296 |
+| Lowest free heap through 100 extra edits | 158,540 | 148,116 |
+| SQLite allocator peak through writes | 16,200 | 16,200 |
+| SQLite allocator peak on cold restore | 10,472 | 10,472 |
+| SQLite allocator peak after querying | 19,248 | 19,248 |
+
+SQLite returned to zero live allocations at every sample. These figures apply only to this workload. The physical T-Deck Pro still needs power-loss, latency and wear testing. App files and recovery copies are unencrypted. Both images are for emulation only.
+
+| Core | Firmware bytes | Frozen local SHA-256 |
+| --- | ---: | --- |
+| Rust | 739,104 | `cbc860c496f31d74fdbf4611e12f4df4772be2d35b07dc8d97b087a7286292ff` |
+| TinyGo | 736,816 | `1db449e1e6877893b8a3b90e4ff5e92d42f50eebfb2e96c8694fb55af33c0eb9` |
+
+### Integration checks
+
+All six frozen artifacts retained their hashes. The local emulator and simulator restarted with the new packages. The existing monitor’s NVS, app and database partitions remained byte-identical. An isolated monitor exercised the App Manager from Chrome, including the Rust-to-Go update and TinyGo restart. The standard QEMU smoke suite passed, including 192 matching system frames and the separate 91-frame Calculator comparison per Core. Host checks covered 178 Node tests across six repositories and 12 manifest vectors. [Core CI](https://github.com/tasc-run/core/actions/runs/51678701765) rebuilds the images and runs the normal paged test.
+
+[Web 3ccf5c8](https://github.com/tasc-run/web/commit/3ccf5c80ab321f7b606861bd15258d1d14f1c430) passed [production CI](https://github.com/tasc-run/web/actions/runs/51678744994). All 61 public asset checks passed. Chrome and WebKit verified Ledger and Calculator on the public simulator at 1,280, 393 and 320 px.
+
 ## Remaining checks
 
 The M0 tooling plan also remains open. Workspace currently uses pnpm and Node scripts. The proposed Nx project graph and repository-specific agent workflows have not been implemented or verified.
