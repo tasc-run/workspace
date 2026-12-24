@@ -16,6 +16,7 @@ test('organization identity and repository metadata agree', () => {
   const org = config('organization');
   assert.equal(org.login, 'tasc-run');
   assert.equal(org.blog, 'https://tasc.run');
+  assert.equal(org.email, 'hello@tasc.run');
   assert.deepEqual(org.pins, ['core', 'specs', 'registry', 'link', 'gateway', 'workspace']);
   assert.deepEqual(repos.map(r => r.name).sort(), [...org.pins, 'web', '.github'].sort());
   assert.equal(org.discussions, '.github');

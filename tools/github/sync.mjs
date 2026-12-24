@@ -33,6 +33,8 @@ function change(message, fn, safe = true) {
 for (const k of ['name','description','blog','location']) {
   if (live[k] !== org[k]) change([k,live[k],org[k]], () => api('orgs/' + owner,'PATCH',{[k]:org[k]}), !live[k])
 }
+// Publishing an address always requires a fresh delivery check outside this script.
+if (org.email !== live.email) change('public email differs, verify delivery before publishing', null, false)
 const existing = new Map()
 for (let page = 1; ; page++) {
   const list = api('orgs/' + owner + '/repos?type=all&per_page=100&page=' + page)

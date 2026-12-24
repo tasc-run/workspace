@@ -5,7 +5,6 @@ const json = path => JSON.parse(readFileSync(local(path)))
 const {font,control,select,button,row,status,focus,states} = json('core/src/ui/components.json')
 const palette = json('core/src/themes.json')
 const check = process.argv.includes('--check')
-
 const scheme = mode => {
   const {canvas,foreground,accent} = palette[mode]
   const {line,muted,focus} = states[mode]

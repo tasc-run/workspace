@@ -5,6 +5,7 @@
   "description": "Open-source, modular, offline-first personal computing platform.",
   "blog": "https://tasc.run",
   "location": "Italy",
+  "email": "hello@tasc.run",
   "pins": ["core", "specs", "registry", "link", "gateway", "workspace"],
   "discussions": ".github",
   "categories": ["Announcements", "General", "Ideas", "RFCs", "Hardware", "Applications", "UI and design", "Developer support", "Show and tell"],

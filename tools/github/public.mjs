@@ -55,3 +55,16 @@ for(const {name} of config('repositories')){
   const file='previews/'+(name==='.github'?'community':name)+'.png'
   check(actual?.usesCustomOpenGraphImage && await pixels(actual.openGraphImageUrl,file),'social image '+name)
 }
+
+for (const path of ['/', '/docs/']) {
+  const url = new URL(path, org.blog)
+  const response = await fetch(url, { signal: AbortSignal.timeout(20000), redirect: 'manual' })
+  const html = await response.text()
+  check(response.status === 200 && html.includes('data-asset="wordmark.svg"') &&
+    html.includes('rel="canonical" href="' + url.href + '"'), 'public site ' + path)
+}
+const redirect = await fetch('https://www.tasc.run/docs/?source=verification', {
+  method: 'HEAD', signal: AbortSignal.timeout(20000), redirect: 'manual',
+})
+check(redirect.status === 301 && redirect.headers.get('location') === org.blog + '/docs/?source=verification',
+  'www redirects to the canonical host with path and query')
