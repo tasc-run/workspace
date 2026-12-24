@@ -252,6 +252,39 @@ The local SHA-256 digests below identify the tested firmware binaries. CI builds
 
 This sample averages 3,216 bytes per package (3.14 KiB). It excludes duplicate builds, starter projects, shared firmware, runtime memory and user data.
 
+## Private SQLite databases, 24 December 2026
+
+[Core 3364394](https://github.com/tasc-run/core/commit/336439482aaed656741fa38cb181428132cb20eb) and [Specs dd1ac71](https://github.com/tasc-run/specs/commit/dd1ac71c68e13f1502b84de42e76bea9d5cc4cd0) add one private database per app that declares [SQL1](https://github.com/tasc-run/specs/blob/main/decisions/0007-private-sqlite.md). The SDK generates Rust and Go bindings for one table of integer rows, up to 512 bytes in total. Firmware owns SQLite. The browser uses its own per-origin storage.
+
+### Verification
+
+- Froze both final builds of the shared runtime, then ran `pnpm firmware:sqlite` and `pnpm firmware:widgets` with the builds mounted read-only. Independent SQLite reads of emulated flash passed integrity checks and matched the operands and results. The legacy revision 2 history survived migration. The tests rejected invalid and changed schemas, separated two app IDs, restored the ten newest rows after reboot, and verified erasure and slot reuse.
+- In the local QEMU monitor on disposable storage, the SDK installed Rust Calculator revision 3 (6,261 bytes), saved 6 × 7, and updated to Go revision 4 (8,514 bytes). After switching from Rust Core to TinyGo, Calculator recalled 42 and added 8 to get 50. Updates reset write access. Choose **Enable saving** to persist new entries.
+- Host tests exercised write failures, interrupted commits and corruption. The full local QEMU regression passed on both cores ([corresponding CI run](https://github.com/tasc-run/core/actions/runs/51656110706)), including 192 system frames and 91 Calculator frames per Core, eight app slots and 65,536-byte module replacement. The first 32 KiB main stack build ran short of heap during maximum-size replacement. The final images reserve 24 KiB and completed the same test. Both local services returned healthy. The monitor migrated the previous flash with a private backup and retained the NVS and app partitions byte for byte.
+- Strict TypeScript checks, 181 Node tests, 12 manifest vectors, 36 generated public assets and the Astro build passed. [Web cd5c2d9](https://github.com/tasc-run/web/commit/cd5c2d9bb6f23330d1b33fd38f8a03258a979f58) passed [production CI](https://github.com/tasc-run/web/actions/runs/51656184420). All 57 live URL checks passed. Chrome and WebKit exercised the public catalog and simulator at 1,280, 393 and 320 px, including history, clipboard handling and keyboard-only input.
+
+### QEMU memory and storage
+
+| Firmware | Binary bytes before → after | Frozen local SHA-256 |
+| --- | ---: | --- |
+| Rust | 342,080 → 731,488 | `266763cee3125e8304e1dd75792af8390d4e730a4686a05861c145160e7a79b4` |
+| TinyGo | 339,888 → 729,184 | `799205a2f4e8174ffa158449b3583439891f92568a1587170f90c1a9155a866c` |
+
+Both cores reported a 19,352-byte peak in the SQLite allocator during writes and 9,760 bytes on restore. SQLite held zero bytes at each idle sample. The separate temporary image buffer used 8,224 bytes. The file occupied 2,048 bytes in a dedicated 256 KiB partition shared across eight slots. During the Rust-to-Go Calculator update the minimum free heap was 42,780 bytes. See the [baseline and measurements](https://github.com/tasc-run/core/blob/main/docs/sqlite.md).
+
+### Repeated saves
+
+The [44 local samples](docs/measurements/2026-12-24-sqlite.csv) cover 400 completed calculations. For each combination of Rust or TinyGo Core and Rust or Go Calculator, start with a clean flash, install the package directly and enable saving. Clear the display and calculate `n + 2` for n from 1 to 100. Sample `status` after the first result and every ten results. The initial empty database accounts for one extra image write. Check the ten most recent rows after restart. This extended run used a temporary variant of the [standard test](https://github.com/tasc-run/core/blob/336439482aaed656741fa38cb181428132cb20eb/tools/emulator/sqlite.mjs).
+
+| Guest on either Core | Free heap after first result | Free heap at every sample from 10 to 100 | Lowest free heap |
+| --- | ---: | ---: | ---: |
+| Rust revision 3 | 159,620 | 159,488 | 130,152 |
+| Go revision 4 | 146,532 | 146,400 | 117,064 |
+
+All values are bytes. The last ten rows matched after restart on all four runs. These clean installations exclude the transient cost of a live update. The 132-byte change between the first and tenth result did not continue at subsequent samples. Long-term memory and endurance tests remain open.
+
+These figures cover emulation. The database and migration backups are unencrypted. Check power interruption, flash endurance, latency and available memory on the first physical board. Keep QEMU images off physical hardware.
+
 ## Remaining checks
 
 The M0 tooling plan also remains open. Workspace currently uses pnpm and Node scripts. The proposed Nx project graph and repository-specific agent workflows have not been implemented or verified.

@@ -10,7 +10,7 @@ x-node: &node
   working_dir: /project
 
 x-idf: &idf
-  image: tasc-local/firmware:dual-idf-6.1.1
+  image: tasc-local/firmware:dual-idf-6.1.1-sqlite-3.55.0
   build: ../core/docker/firmware
   pull_policy: never
   profiles: [firmware]
