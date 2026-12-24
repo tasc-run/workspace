@@ -114,6 +114,21 @@ Local work on `experiment/notes-qemu` in Core, Specs and Workspace. Specs decisi
 - WebKit at 1440 pixels in light mode and 393 pixels in dark mode confirmed all four combinations, draft protection, matching pixels and deletion. The monitor rejected an unknown app, a foreign origin and stale switch and restart requests. Screenshots are outside Git at `output/playwright/wasm-{rust,tinygo}-{1440,393}.png`. The normal monitor was restored on port 4178 with Rust.
 - Strict TypeScript checks, 65 Node tests, the Astro build, guest digest checks and 12 manifest vectors passed. Local builds still reported the Xtensa toolchain GNU stack warnings and QEMU RTC calibration warning. Remote CI, Linux AMD64 and physical hardware remain unverified. Only the two bundled trusted apps are supported. No public installer or untrusted code isolation is claimed.
 
+## App packages and permissions, 24 December 2026
+
+Local implementation on `experiment/notes-qemu` in Core, Specs and Workspace. Draft RFC 0002 describes the `.tasc` layout and access rules. The two bundled releases initially retain read and write access to one shared note. The owner can restrict either package to reading and explicitly restore editing from the monitor or local UART. NVS stores the settings separately, bound to the approved digest. The guest cannot grant itself access.
+
+| Linux ARM64 Docker build | Application bytes | ELF prefix | First boot free heap |
+| --- | ---: | --- | ---: |
+| Rust | 300,480 | `94ce85de` | 268,212 |
+| TinyGo | 299,664 | `358b5955` | 268,212 |
+
+- `pnpm app:bundle` produced `rust.tasc` (1,339 bytes) and `go.tasc` (1,676 bytes). Repeated generation, standalone packing and inspection passed. The two images embed identical package bytes. Firmware checks the header, module and digest against the reviewed package identity before starting the interpreter.
+- `pnpm firmware:apps` and `pnpm firmware:test` passed. The full run confirmed 26 boots. Shared loader tests rejected malformed packages and simulated failed grants. All four Core and guest pairs denied editing and deletion in read-only mode in QEMU. The Rust → TinyGo switch preserved the Go app's restriction. Free heap was 268,020 bytes before and after ten app switches on each Core with saved permissions.
+- In a separate Rust QEMU build, a Go package requesting read access only could not receive a write grant. Changing its revision in the generated file without changing the approved digest caused activation to fail. The Rust app, note contents and display remained unchanged. Test builds and flash images were temporary.
+- WebKit at 1440 pixels in light mode and 393 pixels in dark mode verified read-only controls, cancellation of access changes with unsaved edits, re-enabling editing, Core changes and deletion. Direct HTTP attempts to save and clear returned 403 with unchanged guest counters. A stale grant returned 412. Screenshots are in `output/playwright/pkg-{rust,tinygo}-{1440,393}.png` outside Git. The regular monitor resumed on port 4178 with Rust.
+- Strict TypeScript checks, 71 Node tests, the Astro build and 12 manifest vectors passed locally. The Xtensa toolchain GNU stack warnings and QEMU RTC calibration warning remain. CI configuration includes package tests and artifact paths. Remote CI and physical hardware remain unverified. No external installation, signing, public distribution or sandbox for third-party code is provided.
+
 ## Remaining checks
 
 1. **Webmail.** Cloudflare’s account dashboard and the private inbox use separate sign-ins. The inbox requires an Access code. Once signed in, open the test thread and check the Reply sender and recipient without sending a duplicate. The mail delivery test already passed.
