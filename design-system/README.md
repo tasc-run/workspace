@@ -17,7 +17,7 @@ The [Core simulator](https://sim.tasc.run/core/) and firmware use one monospace 
   <img src="terminal/system-light.png" alt="Home, Status, About and Notes at 15 pixels with the same title, labels, menu and controls.">
 </picture>
 
-Compare all four sizes on Home in [light](terminal/home-light.png) or [dark](terminal/home-dark.png) mode. These captures come from [System Core](https://github.com/tasc-run/core/tree/ddd65e0cfcde777373759918c836c1fde34d50b6/firmware/fonts) at native resolution. Home's selectable rows are 44, 46, 48 and 50 panel pixels tall. The physical key legends and the boot wordmark stay fixed.
+Compare all four sizes on Home in [light](terminal/home-light.png) or [dark](terminal/home-dark.png) mode. These captures come from [System Core](https://github.com/tasc-run/core/tree/0dc1f8cb646381498b8e76ea5218d34dc0329a35/firmware/fonts) at native resolution. Home’s five selectable rows are 44, 46, 46 and 44 panel pixels tall. The height is capped to fit both bars at larger text sizes. The physical key legends and the boot wordmark stay fixed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="terminal/settings-dark.png">

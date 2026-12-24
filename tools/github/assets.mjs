@@ -100,7 +100,7 @@ profile('ecosystem',720,416,'The eight Tasc subsystem marks',
       text(x+112,y+63,32,repo.title,i%2 ? ink : paper,700)
   }).join(''))
 const stack = [
-  ['Installable Notes apps','Rust and Go packages'],
+  ['Notes and Timer','Rust and Go packages'],
   ['WebAssembly runtime','wasm3 and App Manager'],
   ['System Core','Rust or TinyGo'],
   ['Native system services','Storage and framebuffer'],

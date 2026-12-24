@@ -38,6 +38,8 @@ services:
       - ../core/package.json:/project/package.json:ro
       - ../core/src:/project/src:ro
       - ../core/firmware/drivers:/project/firmware/drivers:ro
+      - ../core/firmware/apps/timer.tasc:/project/firmware/apps/timer.tasc:ro
+      - ../core/firmware/apps/timer-go.tasc:/project/firmware/apps/timer-go.tasc:ro
       - ../core/simulator:/project/simulator:ro
     environment: { HOST: "0.0.0.0", PORT: "4177" }
     command: ["node", "simulator/server.ts"]
