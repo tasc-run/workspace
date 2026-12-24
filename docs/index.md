@@ -62,6 +62,18 @@ In the local QEMU console, enter `features` for the whole report or `feature gns
 
 Open the [Tasc UI catalog](https://ui.tasc.run/) and compare the web controls with the 240 × 320 native display. Run the same [Calculator in System Core](https://sim.tasc.run/core/?app=calculator). Choose Rust or TinyGo as the system, then choose the package independently. Timer and Calculator share one Home slot. The browser keeps the last ten completed operations separately on each origin.
 
+To try the simulated T-Deck keyboard, open Calculator and turn off touch and the timer service in **Hardware lab**. Press each key separately. Alt and Sym apply to the next key only.
+
+| Action | Simulated key sequence |
+| --- | --- |
+| Calculate 6 × 7 | Alt, F, Alt, A, Alt, Z, Sym, E |
+| Browse older or newer entries | H or J |
+| Use the selected result | R |
+| Copy or paste a number | Y or V |
+| Back or Home | Alt, Backspace or Alt, Enter |
+
+The result should be 42. Return Home and press Enter to reopen the selected app. Set **Storage** to **Full** to check that Core blocks launching the app. Restore **Ready**, reopen Calculator and press H to verify that the result survived. Physical key mapping still needs a board test.
+
 In the local monitor, choose **App Manager → Calculator · Rust v1**. Confirm the installation, close the manager, then select **Enable saving**. Enter `6 * 7 =`. Copy the result and try **Paste device**. Update to **Go v2** and use **Older** to find 42. Saving new entries needs another grant. Switch Core, open App Manager and launch Calculator to check the retained record. The device clipboard clears on reboot. Removing Calculator deletes its private data. Notes stays independent.
 
 The [SDK](https://github.com/tasc-run/core/tree/main/sdk) compiles a limited [TSX view](https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx) into the guest. Use Node.js and the Rust or TinyGo toolchain documented there. Run these commands from Workspace. Stop the live preview with Ctrl+C before installation.
