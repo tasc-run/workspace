@@ -10,7 +10,16 @@ The brand strings are stored as paths in `outlines.json`. To regenerate them on 
 
 ## Tasc Terminal
 
-The [Core simulator](https://sim.tasc.run/core/) and the firmware share an original monospace face for Notes. Select **Notes text** to change the reading size. The title is one step larger, the status line stays at least 12 px and both actions use the body size. **Display** scales the device independently.
+The [Core simulator](https://sim.tasc.run/core/) and firmware use one monospace face and type scale throughout the system. Select **System text** for 12, 14, 15 (default) or 17 px. Titles are one step larger, captions stay at least 12 px and actions use the body size. **Display** adjusts the entire device independently.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="terminal/system-dark.png">
+  <img src="terminal/system-light.png" alt="Home, Status, About and Notes at 15 pixels with the same title, labels, menu and controls.">
+</picture>
+
+Compare all four sizes on Home in [light](terminal/home-light.png) or [dark](terminal/home-dark.png) mode. These captures come from [System Core](https://github.com/tasc-run/core/tree/5486d9dbafba12ea6235118c3e8630056d94b4a9/firmware/fonts) at native resolution. Home's selectable rows are 44, 46, 48 and 50 panel pixels tall. The physical key legends and the boot wordmark stay fixed.
+
+[Cartridges](https://sim.tasc.run/) shares the preference. Its launcher, Clock, Timer, Notes and Settings use the same TrueType face and proportions with HTML controls. Rasterization can vary by browser.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="terminal/dark.png">

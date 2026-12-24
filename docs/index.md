@@ -37,7 +37,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm dev` | Starts the [cartridge simulator](http://127.0.0.1:4177) and [WebAssembly Core](http://127.0.0.1:4177/core/). Essential and Focus share one note in cartridge mode. |
 | `pnpm firmware:screen` | Starts the [QEMU monitor](http://127.0.0.1:4178) with Rust. Use `--core tinygo` to start the experimental build. Both can also be selected in the monitor. |
 | `pnpm firmware:build` | Builds one ESP32-S3 firmware in `../core/firmware/build/<core>/`. Keep these binaries off physical devices. |
-| `pnpm firmware:ui` | Compare complete [Notes frames](https://github.com/tasc-run/core/tree/main/firmware/fonts) in WebAssembly and local QEMU on temporary flash. Includes Tasc Terminal at 12, 14, 15 and 17 px with both cores. |
+| `pnpm firmware:ui` | Compare the boot logo, Home, Status, About and Notes in WebAssembly and local QEMU with the same input data on temporary flash. Check [Tasc Terminal](https://github.com/tasc-run/core/tree/main/firmware/fonts) at 12, 14, 15 and 17 px with both cores. |
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
 | `pnpm firmware:manager` | Exercise installation, updates, removal, recovery and Core changes on temporary QEMU devices. |
@@ -48,6 +48,12 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:emulate` | Opens a separate QEMU console. Type `write Hello`, `reboot`, then `notes` on separate lines. Quit with Ctrl+A followed by X. |
 | `pnpm firmware:debug` | Starts QEMU with the Xtensa debugger and stops in `app_main`. Use `continue` or `quit`. |
 | `pnpm dev:stop` | Stops and removes this Compose project's services. Browser storage and the host build directory remain. |
+
+### System text
+
+Set **System text** on the [Core simulator](https://sim.tasc.run/core/) or the [local monitor](http://127.0.0.1:4178/). Tap a Home row to open it and use Back to restore the previous selection. The title, status line, rows and controls follow the body size. See the [screen comparisons](../design-system/README.md#tasc-terminal).
+
+The two browser modes share their preference within one origin. The local monitor stores its own choice and reapplies it after a firmware restart or Core change. On UART use `ui 14` to redraw the current page with a 14 px body for this boot.
 
 ### Select a Core
 
