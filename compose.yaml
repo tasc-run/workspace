@@ -22,6 +22,7 @@ x-idf: &idf
     HOME: /tmp
     USER: tasc
     TASC_CORE: "${TASC_CORE:-rust}"
+    TASC_FROZEN: "${TASC_FROZEN:-0}"
     PYTHONUNBUFFERED: "1"
     CMAKE_BUILD_PARALLEL_LEVEL: "4"
   volumes:
@@ -29,6 +30,7 @@ x-idf: &idf
     - &build ../core/firmware/build:/project/build
     - &monitor ../core/tools/emulator:/emulator:ro
     - &simulator ../core/simulator:/simulator:ro
+    - ../core/examples/calculator/dist:/examples/calculator/dist:ro
     - ./tools/qemu.gdbinit:/qemu.gdbinit:ro
 
 services:
@@ -38,6 +40,7 @@ services:
       - ../core/package.json:/project/package.json:ro
       - ../core/src:/project/src:ro
       - ../core/firmware/drivers:/project/firmware/drivers:ro
+      - ../core/examples/calculator/dist:/project/examples/calculator/dist:ro
       - ../core/firmware/apps/timer.tasc:/project/firmware/apps/timer.tasc:ro
       - ../core/firmware/apps/timer-go.tasc:/project/firmware/apps/timer-go.tasc:ro
       - ../core/simulator:/project/simulator:ro
@@ -62,6 +65,7 @@ services:
       - *project
       - *build
       - *monitor
+      - ../core/examples/calculator/dist:/examples/calculator/dist:ro
       - *simulator
       - ./.qemu:/data
     ports: ["127.0.0.1:4178:4178"]

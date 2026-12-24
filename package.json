@@ -6,6 +6,8 @@
     "dev": "docker compose up -d --wait simulator && echo 'Tasc Simulator  http://127.0.0.1:4177/'",
     "dev:web": "docker compose up web",
     "dev:stop": "docker compose --profile '*' down",
+    "tasc": "../core/sdk/tasc",
+    "firmware:widgets": "sh tools/firmware.sh widgets",
     "firmware:build": "sh tools/firmware.sh build",
     "firmware:test": "sh tools/firmware.sh test",
     "firmware:ui": "sh tools/firmware.sh ui",

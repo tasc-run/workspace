@@ -2,6 +2,8 @@
 
 ## Try it in a browser
 
+[Try Calculator on the website](https://ui.tasc.run/) or [open it directly in the simulator](https://sim.tasc.run/core/?app=calculator). To build, install or update an app, see [Calculator and the app SDK](#calculator-and-the-app-sdk).
+
 Open the [cartridge simulator](https://sim.tasc.run/) for Notes, Clock and Timer or [run Core as WebAssembly](https://sim.tasc.run/core/). In Core mode, open Notes, save a note with Rust, switch to TinyGo, then restart and reopen Notes. Both builds use one local note of up to 512 UTF-8 bytes. Cartridge mode, local development and QEMU each have separate storage.
 
 The browser runs the system logic compiled from the firmware sources. The [firmware lab](https://lab.tasc.run/) explains how to run the ESP32-S3 image and App Manager locally. Start with the [documentation](https://docs.tasc.run/) or go directly to a project page.
@@ -40,6 +42,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:ui` | Compare the boot logo, Home, Status, About, Notes, Settings, Device, Power, Sleep and Timer in WebAssembly and local QEMU with the same input data on temporary flash. Check [Tasc Terminal](https://github.com/tasc-run/core/tree/main/firmware/fonts) at 12, 14, 15 and 17 px with both cores. |
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
+| `pnpm firmware:widgets` | Test Calculator on both existing QEMU builds with read-only images. Run `pnpm firmware:test` once first to prepare compatible images. |
 | `pnpm firmware:manager` | Exercise installation, updates, removal, recovery and Core changes on temporary QEMU devices. |
 | `pnpm app:examples` | Create Rust and Go releases of the same Notes app in `../core/firmware/build/examples/`. |
 | `pnpm app:bundle` | Build and check the two approved `.tasc` packages in `../core/firmware/build/packages/`. |
@@ -54,6 +57,23 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 Both browser modes identify the **LILYGO T-Deck Pro**. Open **Device & display** to see available and unavailable features. Core also shows the model in **Home → About**. The [driver](https://github.com/tasc-run/core/tree/main/firmware/drivers) describes the board. Only initialized services allowed by policy are enabled. The current target is e-paper with virtual touch, keyboard and one-bit black and white output. The panel supports four gray levels and partial refresh. Both paths are inactive. Color is unsupported. In **Hardware lab**, try synthetic battery, GNSS, Wi-Fi, display latency and storage states. Cartridges also offers a virtual slot and a clock. No physical sensors or radios are accessed.
 
 In the local QEMU console, enter `features` for the whole report or `feature gnss` for one service. Open App Manager and inspect a [Notes package](https://github.com/tasc-run/core/tree/main/firmware/apps). Both Rust and TinyGo reject missing requirements and allow optional features to be absent. A storage feature check and a write grant are separate decisions.
+
+### Calculator and the app SDK
+
+Open the [Tasc UI catalog](https://ui.tasc.run/) and compare the web controls with the 240 × 320 native display. Run the same [Calculator in System Core](https://sim.tasc.run/core/?app=calculator). Choose Rust or TinyGo as the system, then choose the package independently. Timer and Calculator share one Home slot. The browser keeps the last ten completed operations separately on each origin.
+
+In the local monitor, choose **App Manager → Calculator · Rust v1**. Confirm the installation, close the manager, then select **Enable saving**. Enter `6 * 7 =`. Copy the result and try **Paste device**. Update to **Go v2** and use **Older** to find 42. Saving new entries needs another grant. Switch Core, open App Manager and launch Calculator to check the retained record. The device clipboard clears on reboot. Removing Calculator deletes its private data. Notes stays independent.
+
+The [SDK](https://github.com/tasc-run/core/tree/main/sdk) compiles a limited [TSX view](https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx) into the guest. Use Node.js and the Rust or TinyGo toolchain documented there. Run these commands from Workspace. Stop the live preview with Ctrl+C before installation.
+
+```sh
+pnpm tasc create counter --language rust
+pnpm tasc build counter
+pnpm tasc dev counter
+pnpm tasc install counter/build/counter.tasc
+```
+
+With a compatible firmware pair, `TASC_FROZEN=1 pnpm firmware:screen` reuses both images. `pnpm firmware:widgets` tests the packaged Calculator releases on temporary flash without changing your monitor’s storage.
 
 ### Timer packages
 
@@ -119,9 +139,9 @@ pnpm app:inspect ../core/firmware/build/packages/go.tasc
 
 In the monitor, set the Rust app to **Read only**. Switch to Go, edit the shared note and return to Rust. The new text is visible and editing remains disabled for Rust. Select **Read & write** and confirm to restore editing. The device remembers each app's setting across restarts and Core changes. The terminal has independent storage and provides `access read` and `access write`.
 
-The format draft in `../specs/rfcs/0002-app-package.md` covers a single module and its requested permissions. The monitor accepts trusted local apps using `tasc.notes.v0` or `tasc.events.v1`. The first interface can read the entire shared note. The second currently supports a countdown with one private 32-bit value. The digest checks integrity. There is no publisher authentication or isolation guarantee for untrusted apps.
+The format draft in `../specs/rfcs/0002-app-package.md` covers a single module and its requested permissions. The monitor accepts trusted local apps using `tasc.notes.v0` or `tasc.events.v1`. The first interface can read the entire shared note. The second supports the Timer countdown and the [compiled TUI1 grid](https://github.com/tasc-run/specs/blob/main/decisions/0006-event-apps.md#button-grid-view). Event apps can keep a 32-bit state and request an additional 512 private bytes. Only explicit copy and paste operations move up to 31 printable ASCII characters through the volatile device clipboard. The digest checks integrity. There is no publisher authentication or isolation guarantee for untrusted apps.
 
-The [browser simulator](https://github.com/tasc-run/core/tree/main/simulator) uses TypeScript. Essential and Focus share one note in browser storage. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs on the ESP32-S3 emulator. Its Home menu offers Status, About, Notes, Settings and Timer. Install Timer through the monitor on fresh flash. The monitor uses `build/screen/<core>/`, so it can stay open during a CLI run. Run terminal firmware commands one at a time because they share build directories.
+The [browser simulator](https://github.com/tasc-run/core/tree/main/simulator) uses TypeScript. Essential and Focus share one note in browser storage. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs on the ESP32-S3 emulator. Its Home menu offers Status, About, Notes, Settings and the active event app. Install Timer or Calculator through the monitor on fresh flash. By default the monitor uses `build/screen/<core>/`, so it can stay open during a CLI run. A frozen monitor reads `build/<core>/` instead. Keep both images unchanged while it is running. Run terminal firmware commands one at a time because they share build directories.
 
 The monitor and terminal use separate virtual devices. Each stores display settings, installed apps, grants, private event state and one 512-byte UTF-8 note. The monitor uses `.qemu/screen.bin` and the terminal uses `.qemu/terminal.bin`. Both files live outside the build directory and are ignored by Git. They are unencrypted. Stop the corresponding process before copying a backup. On first startup with the previous single-app layout, the launcher checks the spare space is erased and saves a private `.pre-apps` copy before migrating. An unknown layout or existing backup during migration stops startup. `pnpm dev:stop` preserves these files. Test and debugger sessions use disposable storage.
 

@@ -34,6 +34,10 @@ case "$mode" in
         docker compose run --rm --build -T firmware
         echo 'QEMU only. Do not flash these binaries to a physical device.'
         ;;
+    widgets)
+        exec docker compose run --rm --no-deps -T -e TASC_FROZEN=1 \
+            -v "$PWD/../core/firmware/build:/project/build:ro" firmware node /emulator/widgets.mjs
+        ;;
     test)
         exec docker compose run --rm --build -T firmware sh -ec 'sh test/run.sh && node /emulator/smoke.mjs "$1"' sh "${selected:-both}"
         ;;
@@ -56,7 +60,7 @@ case "$mode" in
         echo "Tasc QEMU · $TASC_CORE  http://127.0.0.1:4178/"
         ;;
     *)
-        echo 'Expected build, test, ui, apps, manager, emulate, debug or screen.' >&2
+        echo 'Expected build, test, widgets, ui, apps, manager, emulate, debug or screen.' >&2
         exit 2
         ;;
 esac

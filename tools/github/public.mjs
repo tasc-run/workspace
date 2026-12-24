@@ -58,7 +58,7 @@ for(const {name} of config('repositories')){
 
 const docs = 'https://docs.tasc.run/'
 const pages = [
-  org.blog + '/', org.blog + '/docs/', docs, 'https://lab.tasc.run/',
+  org.blog + '/', org.blog + '/docs/', docs, 'https://lab.tasc.run/', 'https://ui.tasc.run/',
   'https://sim.tasc.run/', 'https://sim.tasc.run/core/',
   ...config('repositories').map(repo => repo.homepage),
 ]

@@ -4,6 +4,8 @@
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
+[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026)
+
 ## Public release, 24 December 2026
 
 The dated experiment entries below record what was known at each step. This release adds public verification for the firmware experiments, simulator and site.
@@ -223,6 +225,32 @@ Local implementation on `experiment/notes-qemu` across Core, Specs and Workspace
 - Strict TypeScript checks, 149 Node tests, 12 manifest vectors, the Astro build and the 33-file simulator and catalog check passed. The [Web workflow](https://github.com/tasc-run/web/actions/runs/51636444288) tested and [published the release](https://github.com/tasc-run/web/commit/885bc6f1b1e82c66f83c829faa36a6702122f55c) to Cloudflare. A separate comparison matched all 47 deployed responses against the local build.
 - Live browser checks covered both Cores, guest selection, storage failure, the virtual controllers and service masks. With touch disabled, Chrome and WebKit used the simulated keyboard to inspect services, block and restore GNSS, sleep, wake and edit Notes. The preview performed a full redraw after five partial updates. Physical sleep current, panel response, grayscale, buttons, keyboard, touch and sensor readings still need [board validation](https://github.com/tasc-run/core/issues/1).
 - The [organization profile](https://github.com/tasc-run/.github/commit/468e657d81eda66007e1b530afb0c438a7c46759) links to the preview. Chrome at 1440 px and WebKit at 393 px loaded all three profile images and confirmed the ordered pins. Read-only `pnpm github:verify` reported zero drift across eight repositories. Checks included the verified domain badge, avatar, eight social previews, discussions, 14 public pages and the canonical redirect.
+
+## Calculator and the app SDK, 24 December 2026
+
+- [Core 75ee1ba](https://github.com/tasc-run/core/commit/75ee1ba91c7f1b5c78c8c1df719b5773073cee96) adds a native grid renderer, a [TypeScript CLI](https://github.com/tasc-run/core/tree/main/sdk) and two [Calculator packages](https://github.com/tasc-run/core/tree/main/examples/calculator). One restricted TSX view defines the stack, two text bindings and keypad. Rust and Go implement the arithmetic in WebAssembly. Notes and Timer retain dedicated views. The full catalog includes eleven shared control definitions.
+- The [event contract and roadmap](https://github.com/tasc-run/specs/commit/0f5b25e47ef8133be8912233c22bc4ce0e36a20e) distinguish the optional 512-byte private buffer from the 32-bit state and a volatile 31-character clipboard. Calculator keeps ten completed operations. On firmware, grant saving after each installation or update. The simulator and catalog store history separately by origin. There is no SQLite service.
+- After the original grid test, the approved private-storage and clipboard extension required a new generic runtime build. We froze that final pair before installation. `pnpm firmware:widgets` mounted the existing images read-only, used disposable flash and matched 91 full 9,600-byte frames per Core. Rust v1 installed and Go v2 updated it without recompilation. Tests covered arithmetic, invalid layouts, Home, copy and paste, saved history across releases and reboot, clearing, relaunch and removal. The binary, ELF, base flash and emulated firmware partition stayed unchanged. The separate regression suite matched 192 system frames per Core and passed Notes, Timer and shared-flash tests.
+- In the local monitor, `tasc install` installed Calculator, retained 6 × 7 through the Go update and the Core switch, then recalled 42 to compute 50. A second SDK counter used a three-button layout and produced 0 → 1 → 2 → 1 → 0 on both cores. These checks used temporary storage. The [independent CI run](https://github.com/tasc-run/core/actions/runs/51645061383) builds its own pair. QEMU remains local for interactive use.
+- [Web 763e1b7](https://github.com/tasc-run/web/commit/763e1b7f806859cc2d93c4051b976401c5a2825a) passed [production CI](https://github.com/tasc-run/web/actions/runs/51645394295). The new `ui.tasc.run` host uses the existing static Worker and the scoped root rewrite. We compared 57 live URLs against the release both with and without version queries. A first browser load during rollout hit a transient 404. Repeat checks passed in Chrome at 1280 px and WebKit at 393 and 320 px on both public surfaces. Tests covered all four guest/Core combinations in the simulator, decimal input, touch, focus, history, reload, private storage and clipboard fallback. Browser clipboard tests used an isolated adapter, leaving the computer clipboard untouched.
+- Strict TypeScript checks, 174 Node tests across Workspace and its sibling projects, 12 manifest vectors, 36 generated public assets and the Astro build passed. The [organization profile](https://github.com/tasc-run/.github/commit/28370323765840cd9be199d7174c60aa6b6c8b1c) links to the catalog and SDK. Chrome and WebKit loaded all three profile images and the six pinned repositories in order. Physical display, input, power and flash behavior remain unverified.
+
+### Frozen images and package sizes
+
+The local SHA-256 digests below identify the tested firmware binaries. CI builds can differ. These QEMU images are unsuitable for physical hardware.
+
+| System Core | Local `tasc.bin` SHA-256 |
+| --- | --- |
+| Rust | `5da40f1f6c5d8ccb2ad502e6552ccbf721ed00cb9d8a229b0c617041e6520bf0` |
+| TinyGo | `cf2c8311cbd2f0c7251a23f0f19996ad85ca6e3efdc26856c6d166eae2b89380` |
+
+| Complete installable file | Rust bytes | Go bytes |
+| --- | ---: | ---: |
+| Timer | 653 | 1,361 |
+| Notes | 1,347 | 1,684 |
+| Calculator with history | 6,016 | 8,237 |
+
+This sample averages 3,216 bytes per package (3.14 KiB). It excludes duplicate builds, starter projects, shared firmware, runtime memory and user data.
 
 ## Remaining checks
 
