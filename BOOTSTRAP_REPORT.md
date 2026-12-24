@@ -285,6 +285,40 @@ All values are bytes. The last ten rows matched after restart on all four runs. 
 
 These figures cover emulation. The database and migration backups are unencrypted. Check power interruption, flash endurance, latency and available memory on the first physical board. Keep QEMU images off physical hardware.
 
+## Typed SQLite queries and migrations, 24 December 2026
+
+[Core b527907](https://github.com/tasc-run/core/commit/b527907b5377a24f0cb37b387897c0b0cbddf1f2) and [Specs 6ce731e](https://github.com/tasc-run/specs/commit/6ce731e748244b2cc733aef25ef25f29b7940dee) add [typed Rust and Go queries](https://github.com/tasc-run/core/tree/main/sdk#versioned-tables-and-typed-queries) and versioned, additive migrations. SQL2 accepts up to four tables sharing the existing 512-byte data window. SQL1 remains readable. Calculator now keeps both the last ten operations and a completion counter. The counter starts at migration or the last clear. Browser hosts mirror the predicates over local rows. Only the firmware executes the SQL statements.
+
+### Migration and persistence
+
+- Tested the published SQL1 Rust firmware with Go Calculator revision 4 on disposable flash. Saved 6 × 7, rebooted that flash with SQL2 and updated to Rust revision 5 (6,621 bytes). The old result was available before granting write access. After enabling writes, updating to Go revision 6 (8,758 bytes) and switching to TinyGo Core, recalling 42 and adding 8 produced 50.
+- Both cores also imported revision 2 private bytes. Independent SQLite inspection confirmed the version, exact rows, counter and integrity. An incompatible schema, version gap and downgrade were rejected. A separate app ID saw no history. Removing one database left the other intact. Host failure injection checked interrupted migration and recovery before the new reference was committed.
+- A full 512-byte payload across four tables can exceed the old 8 KiB image limit. The final store can use the entire 16 KiB bank without changing partition offsets. A separate test app on each Core saved 128 rows (63, 63, 1 and 1), reopened the 9,216-byte version 4 file after reboot, selected the last matching row and passed an independent integrity check. SQLite peaked at 22,312 bytes during these writes.
+- All six local firmware artifacts retained their hashes during the final checks. The local simulator and monitor were restarted. NVS, application and database partitions on the existing monitor were unchanged. The SDK previews worked in Chrome and WebKit. Local tests passed, including TypeScript checks, 189 Node tests, 12 manifest vectors, the Astro build, 192 system frames and 91 Calculator frames per Core. An earlier serial run timed out during a full-length Notes save. The repeat and the final full QEMU suite passed.
+- [Web 4a1229a](https://github.com/tasc-run/web/commit/4a1229a840163bfcfc54ad755c97ff686f41e0b9) passed [production CI](https://github.com/tasc-run/web/actions/runs/51666848144). All 59 live checks passed, including the two new query modules and both downloads on both origins. Chrome and WebKit verified the catalog and simulator at 1,280, 393 and 320 px, plus simulated hardware keyboard input with touch disabled.
+
+### Memory and repeatability
+
+Run `TASC_DB_STRESS=1 pnpm firmware:sqlite` on compatible builds to include the 100-save loops. [52 samples](docs/measurements/2026-12-24-sql2.csv) cover 400 completed calculations and 40 queries after reboot. Free heap was stable at every tenth operation through 100. The ten newest results and the final counter matched on each run. After reboot, reading the ten rows left the image write counter at zero.
+
+| Bytes, identical on both cores | SQL1 | SQL2 |
+| --- | ---: | ---: |
+| Calculator file | 2,048 | 3,072 |
+| SQLite allocator peak during writes | 19,352 | 19,368 |
+| SQLite allocator peak at restore | 9,760 | 10,288 |
+| Free heap at every tenth Rust guest save | 159,488 | 157,884 |
+| Free heap at every tenth Go guest save | 146,400 | 145,032 |
+| Lowest free heap while replacing Rust with Go | 42,780 | 39,824 |
+
+The query sequence peaked at 19,304 bytes inside SQLite. Live SQLite allocations returned to zero at every sample. Writes use a separate temporary 16,416-byte buffer. Restore uses the stored file length plus 32 bytes. Measured free heap includes the changed guest binaries and the full runtime. See the [detailed measurements](https://github.com/tasc-run/core/blob/main/docs/sqlite.md).
+
+| Core | Firmware bytes | Frozen local SHA-256 |
+| --- | ---: | --- |
+| Rust | 733,680 | `e5cfbeb8c64b619fdbf28c14dfa6a5b8072f46b887abd42b65d1a149c17f343a` |
+| TinyGo | 731,392 | `bb10033a18f15541838372f3673fd3c8c55e73d31b7389ae5eedc806c7733d50` |
+
+[Core CI](https://github.com/tasc-run/core/actions/runs/51666812776) reproduces the standard tests on new builds. These measurements cover QEMU. Physical flash wear, power interruption and latency remain unverified. The data is unencrypted and these builds are for emulation only.
+
 ## Remaining checks
 
 The M0 tooling plan also remains open. Workspace currently uses pnpm and Node scripts. The proposed Nx project graph and repository-specific agent workflows have not been implemented or verified.

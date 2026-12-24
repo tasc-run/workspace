@@ -35,7 +35,7 @@ case "$mode" in
         echo 'QEMU only. Do not flash these binaries to a physical device.'
         ;;
     widgets|sqlite)
-        exec docker compose run --rm --no-deps -T -e TASC_FROZEN=1 \
+        exec docker compose run --rm --no-deps -T -e TASC_FROZEN=1 -e TASC_DB_STRESS="${TASC_DB_STRESS:-0}" \
             -v "$PWD/../core/firmware/build:/project/build:ro" firmware node "/emulator/$mode.mjs"
         ;;
     test)
