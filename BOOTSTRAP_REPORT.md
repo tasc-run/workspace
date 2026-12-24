@@ -190,6 +190,8 @@ Local implementation on `experiment/notes-qemu` across Core, Specs and Workspace
 - The [deployed Core simulator](https://sim.tasc.run/core/) and an isolated local monitor matched in 66 canvas comparisons across both cores in WebKit at 393 px and Chrome at 1280 px. These covered touch, keyboard, Notes, restarts and Core switches. Both browsers followed host changes only in System mode. With storage blocked, both reported the failure and restored defaults on reload. Separate touch checks at 320 and 1366 px covered all four Home entries at each size under Calibrate, 1:1 and Fit.
 - The regular simulator and Rust monitor resumed on localhost ports 4177 and 4178. The disposable device was removed. QEMU remains local. The physical display, touch and keyboard still need the [first-board test](https://github.com/tasc-run/core/issues/1).
 
+- [Both simulator modes](https://github.com/tasc-run/core/commit/0b244dfe2f333d64161e5f83eec98cbd996f8e05) now expose theme and text size only through Home → Settings. The outer Display panel still calibrates the entire preview. All 103 Node tests and strict TypeScript checks passed. The [deployment](https://github.com/tasc-run/web/actions/runs/51590708805) passed all 32 public comparisons. WebKit at 393 px and Chrome at 1280 px verified the deployed controls, existing preferences, reload, Core switches, saved Notes and blocked storage on both simulator pages. This change left the firmware and Wasm binaries untouched.
+
 ## Remaining checks
 
 The M0 tooling plan also remains open. Workspace currently uses pnpm and Node scripts. The proposed Nx project graph and repository-specific agent workflows have not been implemented or verified.
