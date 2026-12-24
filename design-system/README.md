@@ -8,6 +8,10 @@ Use `symbol.svg` on paper, `symbol-inverted.svg` on ink and `symbol-mono.svg` fo
 
 The brand strings are stored as paths in `outlines.json`. To regenerate them on macOS with a licensed local copy of Helvetica Neue Bold, run `swift outline.swift HelveticaNeue-Bold > outlines.new.json`, compare the result, then replace `outlines.json` if intended. No font files are included. Run `pnpm github:assets` from Workspace to render the full set. The preview typeface defaults to Arial Bold on macOS. Set `TASC_PREVIEW_FONT` to an installed bold sans-serif font file on other systems.
 
+## Shared controls
+
+The [component map](https://github.com/tasc-run/core/tree/main/src/ui) pairs the eleven native controls with their Astro equivalents. Run `pnpm ui:sync` here after editing Core’s UI metrics, theme or terminal layouts. This updates the firmware header, Web CSS, text sizes and arrow artwork. Run `pnpm check` to detect drift. Use the [interactive preview](https://docs.tasc.run/#note-preview) to check contrast, type size and the 512-byte Notes budget.
+
 ## Tasc Terminal
 
 The [Core simulator](https://sim.tasc.run/core/) and firmware use one monospace face and type scale throughout the system. Open **Home → Settings** for 12, 14, 15 (default) or 17 px and System, Light or Dark. Titles are one step larger, captions stay at least 12 px and actions use the body size. **Device & display** shows the simulated model’s available features and adjusts the scale of the whole device.
@@ -24,7 +28,12 @@ Compare all four sizes on Home in [light](terminal/home-light.png) or [dark](ter
   <img src="terminal/settings-light.png" alt="Settings at all four sizes. Arrows flank each value, and the selected row uses the opposite palette.">
 </picture>
 
-The panel and active output are separate in **Device & display**. See the [light](terminal/device-light.png) and [dark](terminal/device-dark.png) readouts. Current Core frames have two tones. Dark mode swaps the palette. The panel’s four gray levels and partial updates still require driver and hardware work.
+The panel and active output are separate in **Device & display**. See the [light](terminal/device-light.png) and [dark](terminal/device-dark.png) readouts. Current Core frames have two tones. Dark mode swaps the palette. Hardware lab can simulate partial updates. Grayscale rendering, ghosting and refresh latency still need hardware work.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="terminal/power-dark.png">
+  <img src="terminal/power-light.png" alt="At five percent battery, the inspector shows GNSS blocked, Power shows automatic saving and Sleep displays the wake action.">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="terminal/timer-dark.png">

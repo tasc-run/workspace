@@ -37,7 +37,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm dev` | Starts the [cartridge simulator](http://127.0.0.1:4177) and [WebAssembly Core](http://127.0.0.1:4177/core/). Essential and Focus share one note in cartridge mode. |
 | `pnpm firmware:screen` | Starts the [QEMU monitor](http://127.0.0.1:4178) with Rust. Use `--core tinygo` to start the experimental build. Both can also be selected in the monitor. |
 | `pnpm firmware:build` | Builds one ESP32-S3 firmware in `../core/firmware/build/<core>/`. Keep these binaries off physical devices. |
-| `pnpm firmware:ui` | Compare the boot logo, Home, Status, About, Notes and Settings in WebAssembly and local QEMU with the same input data on temporary flash. Check [Tasc Terminal](https://github.com/tasc-run/core/tree/main/firmware/fonts) at 12, 14, 15 and 17 px with both cores. |
+| `pnpm firmware:ui` | Compare the boot logo, Home, Status, About, Notes, Settings, Device, Power, Sleep and Timer in WebAssembly and local QEMU with the same input data on temporary flash. Check [Tasc Terminal](https://github.com/tasc-run/core/tree/main/firmware/fonts) at 12, 14, 15 and 17 px with both cores. |
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
 | `pnpm firmware:manager` | Exercise installation, updates, removal, recovery and Core changes on temporary QEMU devices. |
@@ -60,6 +60,14 @@ In the local QEMU console, enter `features` for the whole report or `feature gns
 Open **Home → Timer** in [System Core](https://sim.tasc.run/core/) and turn on auto-save. Select a preset, start and pause the countdown. Switch the guest language under **Hardware lab → Timer package**. Changing the Core is independent. The browser loads the same pinned packages as the firmware monitor and saves progress separately from Notes.
 
 In local QEMU open **App Manager → Timer · Rust v1**, inspect and confirm Install. Enable auto-save, use the app and then update to **Timer · Go v2**. Progress survives with write access reset. Removing Timer erases the app’s private state. Use `pnpm firmware:manager` to repeat these checks on disposable flash. See the [event SDK experiment](https://github.com/tasc-run/core/tree/main/experiments/timer-wasm).
+
+### Device and power
+
+Open **Settings → Device** in System Core or local QEMU. Use the five pages to distinguish ready, blocked, uninitialized and unsupported hardware. **Settings → Power** stores manual saver and sensor preferences across Core switches. QEMU reports unknown battery status and simulates sleep. In the browser Hardware lab, choose **Fix**, then **5%**. Automatic saving blocks GNSS until the charge recovers or charging starts. Enable **Partial preview** to inspect display updates or try virtual input with touch disabled.
+
+### Shared controls
+
+Try the [interactive Notes preview](https://docs.tasc.run/#note-preview). For changes to the eleven controls, see the [design system](../design-system/#shared-controls). Run `pnpm ui:sync` to regenerate the firmware header and Web assets, then `pnpm public:sync` after rebuilding Core artifacts. Run `pnpm check` before publishing.
 
 ### Display settings
 
@@ -140,13 +148,13 @@ pnpm check
 - **test** checks the GitHub configuration, PNG dimensions, preview uniqueness
   and checkout plan. Community templates and relative document links are checked
   when the sibling `.github` checkout is present.
-- **check** verifies Web’s generated component CSS against Core, builds the
+- **check** verifies generated firmware and Web controls against Core, builds the
   static Astro pages and runs the Node test suites in Core, Specs, Registry, Link, Gateway
   and Web. It runs Core against the specification vectors and each catalog
   manifest, checks the generated catalog and compares the complete offline
   Link → Gateway → Link preview against fixtures in both repositories.
 
-Use `pnpm ui:sync` to regenerate Web’s CSS tokens and SVG arrow paths from the Core
+Use `pnpm ui:sync` to regenerate the firmware header, Web CSS, terminal sizes and SVG arrow paths from Core’s
 [controls](https://github.com/tasc-run/core/tree/main/src/ui) and theme palette.
 This also copies the [design system](../design-system/) wordmark and symbol into Core’s
 simulator. Review both repositories after regeneration. Each remains buildable on its own.
