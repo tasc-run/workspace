@@ -1,0 +1,9 @@
+layout,core,guest,saves,db_programmed_bytes,db_erased_bytes,rotations,sqlite_file_bytes,sqlite_peak_bytes,sqlite_live_bytes,free_heap_bytes,min_free_heap_bytes,min_free_main_stack_bytes
+snapshot,rust,rust,100,819200,819200,0,8192,16200,0,175704,158524,14848
+snapshot,rust,go,100,819200,819200,0,8192,16200,0,165280,148100,15024
+snapshot,tinygo,rust,100,819200,819200,0,8192,16200,0,175704,158524,15024
+snapshot,tinygo,go,100,819200,819200,0,8192,16200,0,165280,148100,15024
+mapped,rust,rust,100,216064,196608,2,7168,15656,0,175072,158180,14368
+mapped,rust,go,100,216064,196608,2,7168,15656,0,164648,147756,14368
+mapped,tinygo,rust,100,216064,196608,2,7168,15656,0,175072,158180,14368
+mapped,tinygo,go,100,216064,196608,2,7168,15656,0,164648,147756,14368

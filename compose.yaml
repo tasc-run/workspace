@@ -32,6 +32,7 @@ x-idf: &idf
     - &simulator ../core/simulator:/simulator:ro
     - ../core/examples/calculator/dist:/examples/calculator/dist:ro
     - ../core/examples/ledger/dist:/examples/ledger/dist:ro
+    - ../core/examples/ledger/capacity/dist:/examples/ledger/capacity/dist:ro
     - ./tools/qemu.gdbinit:/qemu.gdbinit:ro
 
 services:

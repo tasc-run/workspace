@@ -1,10 +1,10 @@
 # Tasc M0 bootstrap report
 
-**December 23–24, 2026 · Europe/Rome**
+**December 23–25, 2026 · Europe/Rome**
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
-[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026)
+[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026)
 
 ## Public release, 24 December 2026
 
@@ -355,6 +355,44 @@ SQLite returned to zero live allocations at every sample. These figures apply on
 All six frozen artifacts retained their hashes. The local emulator and simulator restarted with the new packages. The existing monitor’s NVS, app and database partitions remained byte-identical. An isolated monitor exercised the App Manager from Chrome, including the Rust-to-Go update and TinyGo restart. The standard QEMU smoke suite passed, including 192 matching system frames and the separate 91-frame Calculator comparison per Core. Host checks covered 178 Node tests across six repositories and 12 manifest vectors. [Core CI](https://github.com/tasc-run/core/actions/runs/51678701765) rebuilds the images and runs the normal paged test.
 
 [Web 3ccf5c8](https://github.com/tasc-run/web/commit/3ccf5c80ab321f7b606861bd15258d1d14f1c430) passed [production CI](https://github.com/tasc-run/web/actions/runs/51678744994). All 61 public asset checks passed. Chrome and WebKit verified Ledger and Calculator on the public simulator at 1,280, 393 and 320 px.
+
+## SQLite capacity and flash writes, 25 December 2026
+
+[Core 5d9344c](https://github.com/tasc-run/core/commit/5d9344c8b9ae61307d76f6dc9a13ed715099d4a3) and [Specs 597c794](https://github.com/tasc-run/specs/commit/597c7945cdb71a9e9e2043d2d3772bd5537a05a4) extend SQL3 to 64 logical pages. A guest sees one 512-byte window across its tables. A schema can describe up to 32 KiB of packed data. The SQLite file has a separate 64 KiB limit including the schema and B-tree overhead. Existing apps retain their declared page count across updates. The public Ledger demo still uses eight pages.
+
+The new `appblocks` partition occupies 1.5 MiB of previously unallocated flash. Each of eight slots gets two 96 KiB zones. Core appends changed 1 KiB blocks, verifies them and commits a block map and file digest in NVS. A rotation copies the live blocks to the other zone. The prior zone stays available until the new record is confirmed. See the [storage and recovery contract](https://github.com/tasc-run/specs/blob/main/decisions/0007-private-sqlite.md#checkpoint-and-recovery).
+
+### Capacity and recovery
+
+- Run `pnpm firmware:test` to build both images, then `pnpm firmware:capacity` on disposable flash. On each Core the [separate capacity app](https://github.com/tasc-run/core/tree/main/examples/ledger/capacity) filled 64 pages of 32 records each. We updated the Rust package to Go, changed a balance on page 33 a further 32 times and restarted. A host reader reconstructed the file from the committed NVS map, ran SQLite’s integrity check and verified all fields of all 2,048 rows. Browsing and typed queries left the database unchanged. Removal cleared the slot.
+- Both cores produced a 44,032-byte file. The 32 edits programmed 107,520 B and erased 98,304 B including one rotation. The first edit wrote 2,048 B. SQLite peaked at 19,248 B with zero bytes retained at all [30 samples](docs/measurements/2026-12-25-capacity.csv). The lowest recorded free heap was 64,284 B during the package update. Counters reset at reboot. These readings come from the capacity app.
+- A separate upgrade test used a copy of an earlier eight-page SQL3 virtual device with 32 synthetic Ledger balances. The launcher preserved a byte-identical recovery copy. Opening the file and granting access without changes left both database areas intact. The first edit migrated the file. TinyGo reopened it after Rust and all 32 balances matched, including the updated value of `10000002252`.
+- Host tests covered an interrupted append, rotation during a save, NVS failure, corrupted maps and app isolation. A dense four-table layout reached 62,464 B after 22 saved windows. The next save failed safely and all 22 windows reopened. The database tests also passed with AddressSanitizer and UndefinedBehaviorSanitizer.
+
+### Writes and memory
+
+Run `TASC_DB_STRESS=1 pnpm firmware:pages` to repeat the eight-page Ledger workload. The comparison used [Core 0da75b1](https://github.com/tasc-run/core/commit/0da75b112e85b2e4161565377561a4247cdbe7cf) with byte counters added and the same direct QEMU launch as the new build. Each version produced 92 samples. After the eight fills and three edits, subtract the `edited` counters from `edit-100`. The [eight comparisons](docs/measurements/2026-12-25-flash.csv) cover Rust and Go guests on both cores.
+
+| Ledger, per 100 single-row edits | Previous snapshots | Mapped blocks |
+| --- | ---: | ---: |
+| Database bytes programmed | 819,200 | 216,064 |
+| Database bytes erased | 819,200 | 196,608 |
+| File size at edit 100 | 8,192 B | 7,168 B |
+| SQLite peak through edit 100 | 16,200 B | 15,656 B |
+| Free heap at edit 100, Rust guest | 175,704 B | 175,072 B |
+| Free heap at edit 100, Go guest | 165,280 B | 164,648 B |
+
+Each pairing programmed 73.6% fewer bytes and erased 76% fewer bytes, including two rotations. Free heap was stable at ten-edit intervals, 632 B lower with the new implementation. The result includes the effect of only updating changed rows in SQLite.
+
+Calculator uses a different write pattern. The [104 samples](docs/measurements/2026-12-25-calculator.csv) come from `TASC_DB_STRESS=1 pnpm firmware:sqlite`. Each run started with an empty database and saved 100 calculations. Including the initial checkpoint, both layouts programmed 310,272 B across 101 writes. Updating the history and its counter touched all three file blocks. Erased bytes fell from 409,600 to 294,912 (28% less). Peak SQLite allocation through the saves fell from 19,368 B to 16,920 B. After reboot, all ten recent calculations and the counter survived, with ten read-only queries and zero additional database writes. These results held for both guests on both cores.
+
+The counters cover writes and erases requested by the database driver. NVS, package traffic, reads and hardware wear are outside the measurement. Check write latency, power loss, fragmentation and endurance on a physical T-Deck Pro before setting production limits.
+
+### Verification and deployment
+
+An early run was discarded because ESP-IDF rebuilt sources on restart. Frozen sessions now launch QEMU directly. The final Rust and TinyGo binaries were 738,880 B and 736,608 B. All six firmware, ELF and flash image hashes stayed unchanged for each comparison build. One concurrent Calculator run stopped before the UART acknowledgement. Its isolated rerun passed both Core suites, including history, clipboard, migration, rollback and cross-boot checks. The local monitor and simulator are healthy. The monitor’s `.pre-appblocks` backup matches the original image with owner-only permissions. Existing NVS, installed package and legacy database partitions remained byte-identical after the upgrade.
+
+`pnpm check` passed, including 146 Core tests and 12 compatibility vectors. The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51685985777) includes the 64-page test on both cores. [Web 70ac661](https://github.com/tasc-run/web/commit/70ac6611d903fa71ebad6c62b49f5a6b9e2d8869) passed 31 local tests and its [Cloudflare deployment](https://github.com/tasc-run/web/actions/runs/51686016338). All 61 public asset checks passed. Chrome at 1,280 px and WebKit at 393 and 320 px verified Ledger, Calculator and the UI catalog. The [published guide](https://docs.tasc.run/) describes both capacity limits. We also loaded the separate capacity packages into the public widget host in isolated Chrome and WebKit sessions. Both browsers preserved all 2,048 entries across reloads, a guest change and 32 edits. Public simulations use browser storage. QEMU remains local.
 
 ## Remaining checks
 
