@@ -37,7 +37,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm dev` | Starts the [cartridge simulator](http://127.0.0.1:4177) and [WebAssembly Core](http://127.0.0.1:4177/core/). Essential and Focus share one note in cartridge mode. |
 | `pnpm firmware:screen` | Starts the [QEMU monitor](http://127.0.0.1:4178) with Rust. Use `--core tinygo` to start the experimental build. Both can also be selected in the monitor. |
 | `pnpm firmware:build` | Builds one ESP32-S3 firmware in `../core/firmware/build/<core>/`. Keep these binaries off physical devices. |
-| `pnpm firmware:ui` | Compare the boot logo, Home, Status, About and Notes in WebAssembly and local QEMU with the same input data on temporary flash. Check [Tasc Terminal](https://github.com/tasc-run/core/tree/main/firmware/fonts) at 12, 14, 15 and 17 px with both cores. |
+| `pnpm firmware:ui` | Compare the boot logo, Home, Status, About, Notes and Settings in WebAssembly and local QEMU with the same input data on temporary flash. Check [Tasc Terminal](https://github.com/tasc-run/core/tree/main/firmware/fonts) at 12, 14, 15 and 17 px with both cores. |
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
 | `pnpm firmware:manager` | Exercise installation, updates, removal, recovery and Core changes on temporary QEMU devices. |
@@ -49,11 +49,11 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:debug` | Starts QEMU with the Xtensa debugger and stops in `app_main`. Use `continue` or `quit`. |
 | `pnpm dev:stop` | Stops and removes this Compose project's services. Browser storage and the host build directory remain. |
 
-### System text
+### Display settings
 
-Set **System text** on the [Core simulator](https://sim.tasc.run/core/) or the [local monitor](http://127.0.0.1:4178/). Tap a Home row to open it and use Back to restore the previous selection. The title, status line, rows and controls follow the body size. See the [screen comparisons](../design-system/README.md#tasc-terminal).
+Open **Home → Settings** on the [Core simulator](https://sim.tasc.run/core/) or the [local monitor](http://127.0.0.1:4178/). Tap a Home row to open it and use Back to restore the previous selection. The title, status line, rows and controls follow the body size. See the [screen comparisons](../design-system/README.md#tasc-terminal).
 
-The two browser modes share their preference within one origin. The local monitor stores its own choice and reapplies it after a firmware restart or Core change. On UART use `ui 14` to redraw the current page with a 14 px body for this boot.
+Tap the arrows on **Text size** (12, 14, 15 or 17 px) or **Theme** (System, Light or Dark). Use Alt+E or Alt+X and Enter from the keyboard. System follows host appearance. The two browser modes share the text size within one origin. Firmware saves both settings in NVS on the virtual device and restores them across restarts and Core switches. A failed readback shows **Not saved**. On UART use `ui 14` to redraw the current page with a 14 px body for this boot.
 
 ### Select a Core
 
@@ -101,9 +101,9 @@ In the monitor, set the Rust app to **Read only**. Switch to Go, edit the shared
 
 The format draft in `../specs/rfcs/0002-app-package.md` covers a single module and its requested permissions. The monitor accepts trusted local apps that implement `tasc.notes.v0`. All can read the entire shared note. The digest checks integrity. There is no publisher authentication or isolation guarantee for untrusted apps.
 
-The [browser simulator](https://github.com/tasc-run/core/tree/main/simulator) uses TypeScript. Essential and Focus share one note in browser storage. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs on the ESP32-S3 emulator. Its Home menu offers Status, About and Notes. The monitor uses `build/screen/<core>/`, so it can stay open during a CLI run. Run terminal firmware commands one at a time because they share build directories.
+The [browser simulator](https://github.com/tasc-run/core/tree/main/simulator) uses TypeScript. Essential and Focus share one note in browser storage. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs on the ESP32-S3 emulator. Its Home menu offers Status, About, Notes and Settings. The monitor uses `build/screen/<core>/`, so it can stay open during a CLI run. Run terminal firmware commands one at a time because they share build directories.
 
-The monitor and terminal use separate virtual devices. Each stores the installed apps, grants and one 512-byte UTF-8 note. The monitor uses `.qemu/screen.bin` and the terminal uses `.qemu/terminal.bin`. Both files live outside the build directory and are ignored by Git. They are unencrypted. Stop the corresponding process before copying a backup. On first startup with the previous single-app layout, the launcher checks the spare space is erased and saves a private `.pre-apps` copy before migrating. An unknown layout or existing backup during migration stops startup. `pnpm dev:stop` preserves these files. Test and debugger sessions use disposable storage.
+The monitor and terminal use separate virtual devices. Each stores display settings, installed apps, grants and one 512-byte UTF-8 note. The monitor uses `.qemu/screen.bin` and the terminal uses `.qemu/terminal.bin`. Both files live outside the build directory and are ignored by Git. They are unencrypted. Stop the corresponding process before copying a backup. On first startup with the previous single-app layout, the launcher checks the spare space is erased and saves a private `.pre-apps` copy before migrating. An unknown layout or existing backup during migration stops startup. `pnpm dev:stop` preserves these files. Test and debugger sessions use disposable storage.
 
 The first firmware command builds a Docker image with ESP-IDF, chip tools, Espressif QEMU and a pinned wasm3 interpreter. Allow several minutes and free disk space for the toolchain and Docker build cache. After that, compiling and running the firmware require no external services. If startup fails, inspect `docker compose logs emulator`. After editing simulator sources, reload the server with `docker compose restart simulator` and refresh the browser.
 
