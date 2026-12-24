@@ -24,20 +24,20 @@ x-idf: &idf
     PYTHONUNBUFFERED: "1"
     CMAKE_BUILD_PARALLEL_LEVEL: "4"
   volumes:
-    - ../core/firmware:/project:ro
-    - ../core/firmware/build:/project/build
-    - ../core/tools/emulator:/emulator:ro
-    - ../core/simulator/wordmark.svg:/simulator/wordmark.svg:ro
+    - &project ../core/firmware:/project:ro
+    - &build ../core/firmware/build:/project/build
+    - &monitor ../core/tools/emulator:/emulator:ro
     - ./tools/qemu.gdbinit:/qemu.gdbinit:ro
 
 services:
   simulator:
     <<: *node
     volumes:
+      - ../core/package.json:/project/package.json:ro
       - ../core/src:/project/src:ro
       - ../core/simulator:/project/simulator:ro
     environment: { HOST: "0.0.0.0", PORT: "4177" }
-    command: ["node", "simulator/server.mjs"]
+    command: ["node", "simulator/server.ts"]
     ports: ["127.0.0.1:4177:4177"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4177/').then(r=>process.exit(r.ok?0:1))"]
@@ -53,10 +53,16 @@ services:
 
   emulator:
     <<: *idf
+    volumes:
+      - *project
+      - *build
+      - *monitor
+      - ../core/simulator/wordmark.svg:/simulator/wordmark.svg:ro
+      - ./.qemu:/data
     ports: ["127.0.0.1:4178:4178"]
-    command: ["python", "/emulator/console.py", "serve"]
+    command: ["flock", "-n", "-F", "/data/screen.lock", "node", "/emulator/serve.mjs"]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4178/')"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4178/').then(r=>process.exit(r.ok?0:1))"]
       interval: 20s
       start_interval: 3s
       timeout: 4s

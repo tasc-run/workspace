@@ -25,14 +25,17 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | Command | Result |
 | --- | --- |
 | `pnpm dev` | Starts the [browser simulator](http://127.0.0.1:4177). Write a note in Essential, switch to Focus and open Notes again. The note stays in this browser. |
-| `pnpm firmware:screen` | Starts or rebuilds the [QEMU monitor](http://127.0.0.1:4178). Arrow keys, Enter and Escape send serial commands. Every pixel comes from the firmware. |
+| `pnpm firmware:screen` | Starts or rebuilds the [QEMU monitor](http://127.0.0.1:4178). Open Notes, save a note, restart the firmware and open Notes again. Every pixel on the device screen comes from the firmware. |
 | `pnpm firmware:build` | Builds the ESP32-S3 emulator image in `../core/firmware/build/`. Keep these binaries off physical devices. |
-| `pnpm firmware:test` | Tests the portable shell, boots the compiled firmware, matches its ELF digest prefix, checks heap and NVS, exercises five screen states and reboots. |
-| `pnpm firmware:emulate` | Opens a separate QEMU console. Type `help` or `status` and press Enter. Input is not echoed. Quit with Ctrl+A followed by X. |
+| `pnpm firmware:test` | Tests the portable shell, boot report and screen output. Checks the same note after a software restart and a fresh QEMU process, then verifies deletion using isolated flash. |
+| `pnpm firmware:apps` | After `node ../core/experiments/notes-wasm/build.mjs`, run the Rust and Go WebAssembly examples on Node.js. They exchange one note through firmware running in three successive QEMU processes. |
+| `pnpm firmware:emulate` | Opens a separate QEMU console. Type `write Hello`, `reboot`, then `notes` on separate lines. Quit with Ctrl+A followed by X. |
 | `pnpm firmware:debug` | Starts QEMU with the Xtensa debugger and stops in `app_main`. Use `continue` or `quit`. |
 | `pnpm dev:stop` | Stops and removes this Compose project's services. Browser storage and the host build directory remain. |
 
-The [browser interface](https://github.com/tasc-run/core/tree/main/simulator) runs JavaScript. Essential and Focus are local demos. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs C on the ESP32-S3 emulator. Its Home menu offers Status and About. The two environments have separate state. The browser monitor uses `build/screen/`, so it can stay open during a CLI run. Run terminal firmware commands one at a time because they share the default build directory.
+The [browser simulator](https://github.com/tasc-run/core/tree/main/simulator) uses TypeScript. Essential and Focus share one note in browser storage. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs on the ESP32-S3 emulator. Its Home menu offers Status, About and Notes. The monitor uses `build/screen/`, so it can stay open during a CLI run. Run terminal firmware commands one at a time because they share the default build directory.
+
+The monitor and terminal use separate virtual devices. The monitor persists one 512-byte UTF-8 note in `.qemu/screen.bin`. The terminal uses `.qemu/terminal.bin`. Both files live outside the build directory and are ignored by Git. They are unencrypted. Stop the corresponding process before copying a backup. A different flash size or partition table blocks startup to avoid overwriting data. `pnpm dev:stop` preserves these files. Test and debugger sessions use disposable storage.
 
 The first firmware command downloads a pinned ESP-IDF release, chip tools and Espressif QEMU and builds a Docker image. Allow several minutes and free disk space for the toolchain and Docker build cache. After that, compiling and running the firmware require no external services. If startup fails, inspect `docker compose logs emulator`. After editing simulator sources, reload the server with `docker compose restart simulator` and refresh the browser.
 
