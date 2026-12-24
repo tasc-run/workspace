@@ -15,6 +15,12 @@ The dated experiment entries below record what was known at each step. This rele
 - The [firmware run](https://github.com/tasc-run/core/actions/runs/51567544268) passed the shared QEMU tests, including Rust install → TinyGo update → Rust removal → TinyGo cold boot on one flash image. The subsequent [keyboard change](https://github.com/tasc-run/core/commit/8f6d971a7ce1cd0412f8721cf47b78db5860beba) affects the browser simulator only. The [lab](https://lab.tasc.run/) documents local QEMU. No public emulator service or paid infrastructure was provisioned.
 - Added `pnpm public:sync` to refresh Web’s static copies of the simulator and catalog. `pnpm check` checks for stale or unexpected assets. The release passed strict TypeScript checks, 85 Node tests across repositories, the Astro build, guest checks, 12 manifest vectors and the Link/Gateway fixture comparison. Regenerating the profile graphics reproduced the published diagram.
 
+### Device interaction follow-up
+
+- Moved Back and Home into the virtual screen and removed the separate row of simulator buttons. The [interaction study](https://github.com/tasc-run/specs/blob/main/docs/interaction.md) describes the key combinations, touch controls and the test still needed on the reference device. The [milestones](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md#milestones) distinguish today's two browser layouts from planned microSD cartridges, contextual dashboards and offline use.
+- Chrome and WebKit exercised both public modes at 320, 393 and 1440 pixels. Tests covered touch, keyboard-only navigation, ordinary editing, cancellation of an unsaved exit and reopening a saved note. The local resolver subsequently returned both docs and sim normally over HTTPS. The [Web deployment](https://github.com/tasc-run/web/actions/runs/51570825509) verified 25 public responses. The [Core workflow](https://github.com/tasc-run/core/actions/runs/51570815389) passed both QEMU suites and cross-boot checks. The local total reached 86 Node tests.
+- All 33 distinct links and images in the public profile resolved after the Workspace guide was published. The GitHub verification command found zero metadata differences. No live hardware, e-paper timing or touch controller results are claimed.
+
 ## Public identity
 
 - [tasc-run](https://github.com/tasc-run) was an empty GitHub Free organization. Updated its display name to Tasc, location to Italy, website to https://tasc.run and description to “Open-source, modular, offline-first personal computing platform.” Checked the saved values through REST and in the public header. The founder’s personal profile was left untouched.
@@ -158,6 +164,8 @@ Local implementation on `experiment/notes-qemu` across Core, Specs and Workspace
 - Strict TypeScript, 74 Node tests, the Astro build, guest digest checks and 12 manifest vectors passed locally. The QEMU RTC calibration warning remains. No remote CI or hardware verification was performed. Packages are trusted local Notes modules. Publisher signatures, a third-party sandbox and secure deletion remain outside the experiment.
 
 ## Remaining checks
+
+The M0 tooling plan also remains open. Workspace currently uses pnpm and Node scripts. The proposed Nx project graph and repository-specific agent workflows have not been implemented or verified.
 
 1. **Webmail.** Cloudflare’s account dashboard and the private inbox use separate sign-ins. The inbox requires an Access code. Once signed in, open the test thread and check the Reply sender and recipient without sending a duplicate. The mail delivery test already passed.
 2. **Hardware.** [Core #1](https://github.com/tasc-run/core/issues/1) links the [first-board protocol](https://github.com/tasc-run/core/blob/main/docs/hardware/t-deck-pro.md) and [blank record](https://github.com/tasc-run/core/blob/main/docs/hardware/run-template.md). The board is unavailable. Record observations with the as-received firmware before any flash. No hardware support is claimed.
