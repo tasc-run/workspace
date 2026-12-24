@@ -37,6 +37,7 @@ services:
     volumes:
       - ../core/package.json:/project/package.json:ro
       - ../core/src:/project/src:ro
+      - ../core/firmware/drivers:/project/firmware/drivers:ro
       - ../core/simulator:/project/simulator:ro
     environment: { HOST: "0.0.0.0", PORT: "4177" }
     command: ["node", "simulator/server.ts"]

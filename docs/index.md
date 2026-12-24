@@ -49,6 +49,12 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:debug` | Starts QEMU with the Xtensa debugger and stops in `app_main`. Use `continue` or `quit`. |
 | `pnpm dev:stop` | Stops and removes this Compose project's services. Browser storage and the host build directory remain. |
 
+### Check the simulated device
+
+Both browser modes identify the **LILYGO T-Deck Pro**. Open **Device & display** to see available and unavailable features. Core also shows the model in **Home → About**. The [driver](https://github.com/tasc-run/core/tree/main/firmware/drivers) describes the board. Only initialized services allowed by policy are enabled. The browser cartridge prototype adds Clock and Timer. Sensors and radios remain unavailable.
+
+In the local QEMU console, enter `features` for the whole report or `feature gnss` for one service. Open App Manager and inspect a [Notes package](https://github.com/tasc-run/core/tree/main/firmware/apps). Both Rust and TinyGo reject missing requirements and allow optional features to be absent. A storage feature check and a write grant are separate decisions.
+
 ### Display settings
 
 Open **Home → Settings** on the [Core simulator](https://sim.tasc.run/core/) or the [local monitor](http://127.0.0.1:4178/). Tap a Home row to open it and use Back to restore the previous selection. The title, status line, rows and controls follow the body size. See the [screen comparisons](../design-system/README.md#tasc-terminal).

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { createHash } from 'node:crypto';
+import { join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { simulatorAssets } from '../../core/simulator/server.ts';
 import { catalog } from '../../registry/tools/catalog.mjs';
@@ -20,11 +21,19 @@ function publish(path, bytes) {
   writeFileSync(file, bytes);
 }
 
-for (const [path, [type, source]] of simulatorAssets()) {
+const assets = simulatorAssets();
+for (const [path, [type, source]] of assets) {
   let data = source;
   if (type === 'text/javascript') {
     data = '// SPDX-License-Identifier: MPL-2.0\n' + source.replace(/^\/\/ SPDX-License-Identifier: MPL-2.0\n/, '')
-      .replace(/\.ts'/g, ".js'").replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n');
+      .replace(/\.ts'/g, ".js'").replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n')
+      // Avoid loading a cached Core with an older ABI during a deployment.
+      .replace(/'([.][^']*?\.wasm)'/g, (_, url) => {
+        const binary = assets.get(posix.join(posix.dirname(path), url));
+        if (binary?.[0] !== 'application/wasm') throw Error('Missing simulator module ' + url);
+        const version = createHash('sha256').update(binary[1]).digest('hex').slice(0, 16);
+        return "'" + url + '?v=' + version + "'";
+      });
   }
   if (type === 'text/html') {
     const base = path === '/core/' ? '../' : './';
