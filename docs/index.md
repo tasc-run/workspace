@@ -18,6 +18,30 @@ Only the second command contacts GitHub. It clones missing siblings from
 and symlinks. No pulls, branch switches or resets occur. Verify the origin and
 contents of any pre-existing checkout before running its code.
 
+## Run Tasc locally
+
+Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a recent Compose v2 or v5 with support for `--wait` and `start_interval`. Run these commands from Workspace. The simulator and firmware commands need only the sibling Core checkout. No USB device is needed.
+
+| Command | Result |
+| --- | --- |
+| `pnpm dev` | Starts the [browser simulator](http://127.0.0.1:4177). Write a note in Essential, switch to Focus and open Notes again. The note stays in this browser. |
+| `pnpm firmware:screen` | Starts or rebuilds the [QEMU monitor](http://127.0.0.1:4178). Arrow keys, Enter and Escape send serial commands. Every pixel comes from the firmware. |
+| `pnpm firmware:build` | Builds the ESP32-S3 emulator image in `../core/firmware/build/`. Keep these binaries off physical devices. |
+| `pnpm firmware:test` | Tests the portable shell, boots the compiled firmware, matches its ELF digest prefix, checks heap and NVS, exercises five screen states and reboots. |
+| `pnpm firmware:emulate` | Opens a separate QEMU console. Type `help` or `status` and press Enter. Input is not echoed. Quit with Ctrl+A followed by X. |
+| `pnpm firmware:debug` | Starts QEMU with the Xtensa debugger and stops in `app_main`. Use `continue` or `quit`. |
+| `pnpm dev:stop` | Stops and removes this Compose project's services. Browser storage and the host build directory remain. |
+
+The [browser interface](https://github.com/tasc-run/core/tree/main/simulator) runs JavaScript. Essential and Focus are local demos. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs C on the ESP32-S3 emulator. Its Home menu offers Status and About. The two environments have separate state. The browser monitor uses `build/screen/`, so it can stay open during a CLI run. Run terminal firmware commands one at a time because they share the default build directory.
+
+The first firmware command downloads a pinned ESP-IDF release, chip tools and Espressif QEMU and builds a Docker image. Allow several minutes and free disk space for the toolchain and Docker build cache. After that, compiling and running the firmware require no external services. If startup fails, inspect `docker compose logs emulator`. After editing simulator sources, reload the server with `docker compose restart simulator` and refresh the browser.
+
+Only loopback ports are published. To run the optional Astro dev server with the Web checkout, use `pnpm dev:web` and open [port 4321](http://127.0.0.1:4321/). The first start fetches dependencies into a temporary filesystem. Two additional commands exercise existing fixtures, `docker compose run --rm registry` to print the local catalog and `docker compose run --rm gateway` to print an offline sync proposal. Both exit after printing JSON.
+
+### Hardware boundary
+
+Use [the host USB tools](../tools/device/README.md) outside Docker. `pnpm device:detect` only lists local port names. Record the [untouched device baseline](https://github.com/tasc-run/core/blob/main/docs/hardware/t-deck-pro.md) before opening a port. Physical flash and restore are disabled until a matching release and recovery path are reviewed. QEMU builds target virtual flash with no T-Deck Pro peripheral drivers.
+
 ## Check the local state
 
 ```sh
@@ -37,7 +61,8 @@ pnpm check
 
 Use `pnpm ui:sync` to regenerate Web’s CSS tokens and SVG arrow paths from the Core
 [controls](https://github.com/tasc-run/core/tree/main/src/ui) and theme palette.
-Review the generated change in Web. This keeps Web buildable on its own.
+This also copies the [design system](../design-system/) wordmark and symbol into Core’s
+simulator. Review both repositories after regeneration. Each remains buildable on its own.
 
 Both checks run locally. Neither checks deployment, tests on hardware or
 changes GitHub settings. See [GitHub administration](../tools/github/README.md)

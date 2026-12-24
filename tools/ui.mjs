@@ -55,11 +55,15 @@ ${scheme('dark').split('\n').map(line => '  ' + line).join('\n')}
 const files = [
   ['web/public/components.css', css],
   ['web/src/components/arrows.json', readFileSync(local('core/src/ui/arrows.json'), 'utf8')],
+  ...['wordmark', 'symbol'].map(name => [
+    'core/simulator/' + name + '.svg',
+    readFileSync(local('workspace/design-system/' + name + '.svg'), 'utf8'),
+  ]),
 ]
 for (const [file, content] of files) {
   const out = local(file)
   if (existsSync(out) && readFileSync(out, 'utf8') === content) continue
-  if (check) throw new Error(file + ' differs from Core. Run pnpm ui:sync and review the generated files.')
+  if (check) throw new Error(file + ' differs from its source. Run pnpm ui:sync and review the generated files.')
   writeFileSync(out, content)
 }
-console.log('Web component tokens and arrows match Core')
+console.log('Web controls match Core and simulator artwork matches the design system')

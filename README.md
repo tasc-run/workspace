@@ -10,7 +10,7 @@ Multi-repository environment, shared design system and GitHub maintenance tools 
 
 **Early development — establishing the foundations.**
 
-Use the local checks to exercise both cross-repository experiments. See the [bootstrap report](BOOTSTRAP_REPORT.md) for remote verification and outstanding work.
+With Docker Compose and Core checked out alongside Workspace, run `pnpm dev` for the [interactive simulator](http://127.0.0.1:4177) or `pnpm firmware:screen` for [live ESP32-S3 firmware in QEMU](http://127.0.0.1:4178). See the [local guide](docs/index.md#run-tasc-locally) and [bootstrap report](BOOTSTRAP_REPORT.md). Physical hardware support remains unverified.
 
 ## Development
 
