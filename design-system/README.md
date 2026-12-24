@@ -24,6 +24,15 @@ Compare all four sizes on Home in [light](terminal/home-light.png) or [dark](ter
   <img src="terminal/settings-light.png" alt="Settings at all four sizes. Arrows flank each value, and the selected row uses the opposite palette.">
 </picture>
 
+The panel and active output are separate in **Device & display**. See the [light](terminal/device-light.png) and [dark](terminal/device-dark.png) readouts. Current Core frames have two tones. Dark mode swaps the palette. The panel’s four gray levels and partial updates still require driver and hardware work.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="terminal/timer-dark.png">
+  <img src="terminal/timer-light.png" alt="The same 25-minute countdown at 12, 14, 15 and 17 pixels, with auto-save off.">
+</picture>
+
+Timer uses the same native renderer as Notes. Compare the [light](terminal/timer-light.png) and [dark](terminal/timer-dark.png) captures. The Rust and Go guests produced identical initial frames on the reference and experimental cores at each text size.
+
 [Cartridges](https://sim.tasc.run/) shares the text size. Its launcher, Clock, Timer, Notes and Settings use the same TrueType face and proportions with HTML controls. Rasterization can vary by browser.
 
 <picture>
