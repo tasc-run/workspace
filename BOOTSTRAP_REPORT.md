@@ -129,6 +129,23 @@ Local implementation on `experiment/notes-qemu` in Core, Specs and Workspace. Dr
 - WebKit at 1440 pixels in light mode and 393 pixels in dark mode verified read-only controls, cancellation of access changes with unsaved edits, re-enabling editing, Core changes and deletion. Direct HTTP attempts to save and clear returned 403 with unchanged guest counters. A stale grant returned 412. Screenshots are in `output/playwright/pkg-{rust,tinygo}-{1440,393}.png` outside Git. The regular monitor resumed on port 4178 with Rust.
 - Strict TypeScript checks, 71 Node tests, the Astro build and 12 manifest vectors passed locally. The Xtensa toolchain GNU stack warnings and QEMU RTC calibration warning remain. CI configuration includes package tests and artifact paths. Remote CI and physical hardware remain unverified. No external installation, signing, public distribution or sandbox for third-party code is provided.
 
+## App Manager, 24 December 2026
+
+Local implementation on `experiment/notes-qemu` across Core, Specs and Workspace. The [walkthrough](docs/index.md#app-manager) covers the monitor and two reproducible releases. Decision 0004 and draft RFC 0002 in Specs describe the lifecycle. Both cores share the firmware manager, ESP-IDF storage and wasm3 adapter. The browser confirms a file and transfers it over UART. The emulated ESP32-S3 verifies and runs it.
+
+| Core | Firmware bytes | ELF prefix | First boot free heap | QEMU boots including resets |
+| --- | ---: | --- | ---: | ---: |
+| Rust | 305,088 | `287ec471` | 267,424 | 20 |
+| TinyGo | 304,288 | `9df4fb26` | 267,424 | 20 |
+
+- `pnpm app:examples` generated `field-notes-v1.tasc` (1,339 bytes, Rust) and `field-notes-v2.tasc` (1,676 bytes, Go). Installation and update start read-only. The firmware rejects write access when the manifest only asks to read. Removing every app leaves the manager available. Reinstallation recovered the saved note.
+- The dedicated `pnpm firmware:manager` run passed. The final `pnpm firmware:test` run included the extended manager suite, both host implementations, native storage failure tests and 40 verified boots. Both ELF files and the respective firmware partitions matched their starting bytes during app changes. Free heap was 267,232 bytes before and after ten bundled guest switches per Core.
+- Both cores rejected duplicates, missing targets, repeated and lower revisions, changed or malformed packages, incompatible guest signatures and incomplete uploads. Shutting down QEMU after transfer but before commit preserved the prior release, grant and note. Both cores installed and updated a 64 KiB module, filled eight slots, rejected overflow and reused a freed slot. A shared image passed Rust install → TinyGo update → Rust removal → TinyGo restart.
+- Initial QEMU checks exposed stale bytes in a long-lived flash mapping and repeated app reports when switching on the Status page. Direct partition reads and validation of the final report fixed these failures. Both cases passed in the full rerun.
+- WebKit exercised install, grant, edit, update, reboot, launch and removal on a disposable device at 1440 pixels in light mode and 393 pixels in dark mode. A 375-pixel run also checked Status, removal of every app, restart, cancelled approval, reinstall and a Core switch. Screenshots are under `output/playwright/manager-*.png` outside Git. Eleven rejected HTTP requests left the revision, app list and guest counters unchanged.
+- The regular monitor resumed on Rust at [port 4178](http://127.0.0.1:4178/). The previous virtual device had the recognized 4 MiB layout and an erased tail. Migration saved `.qemu/screen.bin.pre-apps` with mode 0600. The NVS region matched the recovery copy byte for byte. The independent terminal device was left untouched.
+- Strict TypeScript, 74 Node tests, the Astro build, guest digest checks and 12 manifest vectors passed locally. The QEMU RTC calibration warning remains. No remote CI or hardware verification was performed. Packages are trusted local Notes modules. Publisher signatures, a third-party sandbox and secure deletion remain outside the experiment.
+
 ## Remaining checks
 
 1. **Webmail.** Cloudflare’s account dashboard and the private inbox use separate sign-ins. The inbox requires an Access code. Once signed in, open the test thread and check the Reply sender and recipient without sending a duplicate. The mail delivery test already passed.

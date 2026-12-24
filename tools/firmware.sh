@@ -37,8 +37,8 @@ case "$mode" in
     test)
         exec docker compose run --rm --build -T firmware sh -ec 'sh test/run.sh && node /emulator/smoke.mjs "$1"' sh "${selected:-both}"
         ;;
-    apps)
-        exec docker compose run --rm --build -T firmware node /emulator/smoke.mjs "${selected:-both}" apps
+    apps|manager)
+        exec docker compose run --rm --build -T firmware node /emulator/smoke.mjs "${selected:-both}" "$mode"
         ;;
     emulate)
         mkdir -p -m 700 .qemu
@@ -53,7 +53,7 @@ case "$mode" in
         echo "Tasc QEMU · $TASC_CORE  http://127.0.0.1:4178/"
         ;;
     *)
-        echo 'Expected build, test, apps, emulate, debug or screen.' >&2
+        echo 'Expected build, test, apps, manager, emulate, debug or screen.' >&2
         exit 2
         ;;
 esac

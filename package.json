@@ -9,6 +9,8 @@
     "firmware:build": "sh tools/firmware.sh build",
     "firmware:test": "sh tools/firmware.sh test",
     "firmware:apps": "sh tools/firmware.sh apps",
+    "firmware:manager": "sh tools/firmware.sh manager",
+    "app:examples": "node ../core/firmware/apps/pack.mjs examples ../core/firmware/build/examples",
     "app:pack": "node ../core/firmware/apps/pack.mjs pack",
     "app:inspect": "node ../core/firmware/apps/pack.mjs inspect",
     "app:bundle": "node ../core/firmware/apps/pack.mjs bundle ../core/firmware/build/packages",

@@ -29,6 +29,8 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:build` | Builds one ESP32-S3 firmware in `../core/firmware/build/<core>/`. Keep these binaries off physical devices. |
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
+| `pnpm firmware:manager` | Exercise installation, updates, removal, recovery and Core changes on temporary QEMU devices. |
+| `pnpm app:examples` | Create Rust and Go releases of the same Notes app in `../core/firmware/build/examples/`. |
 | `pnpm app:bundle` | Build and check the two approved `.tasc` packages in `../core/firmware/build/packages/`. |
 | `pnpm app:pack MANIFEST MODULE OUTPUT` | Package one JSON manifest and Wasm module at a new path. |
 | `pnpm app:inspect FILE` | Print package metadata, requested permissions and digest without executing the app. |
@@ -48,7 +50,25 @@ pnpm firmware:test
 
 In the monitor, open Notes and save some text. Under **Notes / WebAssembly**, switch between Rust and Go without restarting. Both implementations read the same note. In the terminal, use `app` to see the running module and its counters, then `app go` or `app rust` to switch. Both trusted modules ship with the firmware. See the [guest sources and rebuild instructions](https://github.com/tasc-run/core/tree/main/experiments/notes-wasm).
 
-Select the other Core. QEMU starts a fresh process, verifies its firmware identity and returns to Home. Open Notes again to check the saved text. A normal firmware restart keeps the selected Core. Every boot starts the Rust app. Switching does not change the default for a future Compose launch. The first compilation for each Core can take several minutes.
+Select the other Core. QEMU starts a fresh process, verifies its firmware identity and returns to Home. Open Notes again to check the saved text. A normal firmware restart keeps the selected Core. Boot prefers `notes-rust`, then another runnable app in slot order. Switching does not change the default for a future Compose launch. The first compilation for each Core can take several minutes.
+
+### App Manager
+
+The [firmware monitor](http://127.0.0.1:4178/) installs local packages over the emulated serial port. After the initial firmware build, changing an app requires no rebuild or reboot.
+
+```sh
+pnpm app:examples
+pnpm app:inspect ../core/firmware/build/examples/field-notes-v1.tasc
+pnpm firmware:screen
+```
+
+1. Select **App Manager → Choose .tasc file**. Open `field-notes-v1.tasc` in `../core/firmware/build/examples/`. Review the ID, size, requested access and digest. Only approve files from a trusted source. **Install** starts the Rust guest with read-only access.
+2. Close the manager, grant **Read & write** and save a note. Open the manager and choose `field-notes-v2.tasc`. **Update** starts the Go guest under the same ID. The note stays and writing requires a new grant.
+3. Switch Core, reopen the manager and select **Launch** for `field-notes`. Check the revision and saved text. **Remove** frees the slot and keeps the shared note. If you remove all apps, install a trusted package to reopen the note.
+
+Eight slots are available, including both factory apps. To restore a removed factory app, run `pnpm app:bundle` and install the corresponding file from `../core/firmware/build/packages/`. A replacement must have a higher revision than the installed release. Reinstalling after removal starts a new revision history.
+
+Use `pnpm firmware:manager` for the same lifecycle on disposable flash, including interrupted transfers and cross-Core recovery. The full `pnpm firmware:test` includes this suite. For serial commands see `../core/firmware/README.md`.
 
 ### Packages and permissions
 
@@ -62,11 +82,11 @@ pnpm app:inspect ../core/firmware/build/packages/go.tasc
 
 In the monitor, set the Rust app to **Read only**. Switch to Go, edit the shared note and return to Rust. The new text is visible and editing remains disabled for Rust. Select **Read & write** and confirm to restore editing. The device remembers each app's setting across restarts and Core changes. The terminal has independent storage and provides `access read` and `access write`.
 
-The format draft in `../specs/rfcs/0002-app-package.md` covers a single module and its requested permissions. Packing a new file does not add it to the firmware. Only the two explicitly approved builds run. Installing external apps remains future work.
+The format draft in `../specs/rfcs/0002-app-package.md` covers a single module and its requested permissions. The monitor accepts trusted local apps that implement `tasc.notes.v0`. All can read the entire shared note. The digest checks integrity. There is no publisher authentication or isolation guarantee for untrusted apps.
 
 The [browser simulator](https://github.com/tasc-run/core/tree/main/simulator) uses TypeScript. Essential and Focus share one note in browser storage. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs on the ESP32-S3 emulator. Its Home menu offers Status, About and Notes. The monitor uses `build/screen/<core>/`, so it can stay open during a CLI run. Run terminal firmware commands one at a time because they share build directories.
 
-The monitor and terminal use separate virtual devices. The monitor persists one 512-byte UTF-8 note in `.qemu/screen.bin`. The terminal uses `.qemu/terminal.bin`. Both files live outside the build directory and are ignored by Git. They are unencrypted. Stop the corresponding process before copying a backup. A different flash size or partition table blocks startup to avoid overwriting data. `pnpm dev:stop` preserves these files. Test and debugger sessions use disposable storage.
+The monitor and terminal use separate virtual devices. Each stores the installed apps, grants and one 512-byte UTF-8 note. The monitor uses `.qemu/screen.bin` and the terminal uses `.qemu/terminal.bin`. Both files live outside the build directory and are ignored by Git. They are unencrypted. Stop the corresponding process before copying a backup. On first startup with the previous single-app layout, the launcher checks the spare space is erased and saves a private `.pre-apps` copy before migrating. An unknown layout or existing backup during migration stops startup. `pnpm dev:stop` preserves these files. Test and debugger sessions use disposable storage.
 
 The first firmware command builds a Docker image with ESP-IDF, chip tools, Espressif QEMU and a pinned wasm3 interpreter. Allow several minutes and free disk space for the toolchain and Docker build cache. After that, compiling and running the firmware require no external services. If startup fails, inspect `docker compose logs emulator`. After editing simulator sources, reload the server with `docker compose restart simulator` and refresh the browser.
 
