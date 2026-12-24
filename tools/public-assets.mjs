@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { simulatorAssets } from '../../core/simulator/server.ts';
+import { catalog } from '../../registry/tools/catalog.mjs';
+
+const check = process.argv[2] === '--check';
+if (process.argv.length !== (check ? 3 : 2)) throw Error('Usage: node tools/public-assets.mjs [--check]');
+const root = new URL('../../web/public/', import.meta.url);
+const expected = new Set();
+
+function publish(path, bytes) {
+  const file = new URL(path, root);
+  if (!file.href.startsWith(root.href) || expected.has(path)) throw Error('Unexpected public path ' + path);
+  expected.add(path);
+  if (existsSync(file) && readFileSync(file).equals(Buffer.from(bytes))) return;
+  if (check) throw Error('Outdated ' + path + '. Run pnpm public:sync in Workspace.');
+  mkdirSync(new URL('./', file), { recursive: true });
+  writeFileSync(file, bytes);
+}
+
+for (const [path, [type, source]] of simulatorAssets()) {
+  let data = source;
+  if (type === 'text/javascript') {
+    data = '// SPDX-License-Identifier: MPL-2.0\n' + source.replace(/^\/\/ SPDX-License-Identifier: MPL-2.0\n/, '')
+      .replace(/\.ts'/g, ".js'").replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n');
+  }
+  if (type === 'text/html') {
+    const base = path === '/core/' ? '../' : './';
+    const policy = path === '/core/' ? "script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'" : "connect-src 'none'";
+    data = source.replace(/(src|href)="\//g, '$1="' + base)
+      .replace('.ts"></script>', '.js"></script>').replace('<head>', `<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; ${policy}; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://sim.tasc.run${path}">`);
+  }
+  publish('sim' + path.replace(/\.ts$/, '.js').replace(/\/$/, '/index.html'), data);
+}
+
+const index = catalog();
+for (const path of ['index.json', ...index.cartridges.map(item => item.manifest)]) {
+  if (!/^(index|cartridges\/[a-z][a-z0-9-]*)\.json$/.test(path)) throw Error('Unexpected catalog filename');
+  const bytes = readFileSync(new URL('../../registry/' + path, import.meta.url));
+  if (path === 'index.json' && JSON.stringify(JSON.parse(bytes)) !== JSON.stringify(index)) throw Error('Stale Registry index');
+  publish('registry/' + path, bytes);
+}
+for (const dir of ['sim', 'registry']) {
+  for (const entry of readdirSync(new URL(dir + '/', root), { recursive: true, withFileTypes: true })) {
+    const path = relative(fileURLToPath(root), join(entry.parentPath, entry.name));
+    if (!entry.isDirectory() && !expected.has(path)) throw Error('Review extra file before release: ' + path);
+  }
+}
+console.log((check ? 'Verified ' : 'Synced ') + expected.size + ' public simulator and Registry files.');

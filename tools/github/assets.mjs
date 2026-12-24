@@ -100,21 +100,30 @@ profile('ecosystem',720,416,'The eight Tasc subsystem marks',
       text(x+112,y+63,32,repo.title,i%2 ? ink : paper,700)
   }).join(''))
 const stack = [
-  'TSX-to-WASM compiler','Installable applications','WebAssembly runtime',
-  'Native system services','Hardware abstraction'
+  ['Installable Notes apps','Rust and Go packages'],
+  ['WebAssembly runtime','wasm3 and App Manager'],
+  ['System Core','Rust or TinyGo'],
+  ['Native system services','Storage and framebuffer'],
+  ['Hardware abstraction','ESP-IDF drivers in QEMU']
 ]
-profile('architecture',720,635,'Proposed architecture. Dashed connectors indicate optional services. Hardware validation is pending.',
-  block(0,0,720,635,paper)+text(26,45,26,'Target architecture  /  planned',ink,700)+
-  block(207,96,3,452,ink)+
-  '<path d="M383 197H570V453H416V386H383" fill="none" stroke="#525651" stroke-width="3" stroke-dasharray="7 6"/>'+
-  stack.map((label,i)=>{
-    const y=70+i*94
-    return block(24,y,374,69,ink)+text(38,y+44,26,label,paper,600)
+const planned = [
+  ['TSX-to-WASM','UI compiler'],
+  ['Software cartridges','On-device loading'],
+  ['Companion apps','Native clients'],
+  ['Personal gateway','Optional services']
+]
+profile('architecture',720,716,'Local ESP32-S3 firmware and planned integrations. Dashed lines show future connections. Hardware validation is pending.',
+  block(0,0,720,716,paper)+block(24,27,15,15,accent)+text(52,46,26,'Local QEMU',ink,700)+
+  text(424,46,26,'Planned',ink,700)+block(200,114,3,442,ink)+
+  '<path d="M378 121H424M401 121V341H378M401 269H424M378 451H401M424 413H401V557H424" fill="none" stroke="#525651" stroke-width="3" stroke-dasharray="7 6"/>'+
+  stack.map(([label,detail],i)=>{
+    const y=76+i*110
+    return block(24,y,354,90,ink)+text(42,y+37,26,label,paper,700)+text(42,y+69,23,detail,paper)
   }).join('')+
-  [['Software','cartridges'],['Companion','applications'],['Personal','gateway']].map(([a,b],i)=>{
-    const y=143+i*132
-    return block(434,y,100+162,108,'#dcded5')+text(454,y+45,27,a)+text(454,y+78,27,b)
-  }).join('')+block(24,540,672,71,'#ffd3c1')+text(38,585,25,'LILYGO T-Deck Pro  /  hardware validation required',ink,600))
+  planned.map(([label,detail],i)=>{
+    const y=76+i*144
+    return block(424,y,272,98,'#dcded5')+text(440,y+40,25,label,ink,700)+text(440,y+73,23,detail)
+  }).join('')+block(24,630,672,62,'#ffd3c1')+text(42,670,24,'LILYGO T-Deck Pro  /  hardware validation required',ink,600))
 
 // Raster previews use an installed bold sans face. No font files are bundled.
 const face = process.env.TASC_PREVIEW_FONT || '/System/Library/Fonts/Supplemental/Arial Bold.ttf'

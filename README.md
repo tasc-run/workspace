@@ -4,11 +4,13 @@
 
 Multi-repository environment, shared design system and GitHub maintenance tools for Tasc.
 
-[Documentation](docs/index.md) · [Roadmap](https://github.com/orgs/tasc-run/projects/1) · [Discussions](https://github.com/tasc-run/.github/discussions) · [Contributing](https://github.com/tasc-run/.github/blob/main/CONTRIBUTING.md)
+[Project page](https://workspace.tasc.run/) · [Documentation](docs/index.md) · [Roadmap](https://github.com/orgs/tasc-run/projects/1) · [Discussions](https://github.com/tasc-run/.github/discussions) · [Contributing](https://github.com/tasc-run/.github/blob/main/CONTRIBUTING.md)
 
 ## Project status
 
 **Early development — establishing the foundations.**
+
+Try [Cartridges](https://sim.tasc.run/) or [Core in WebAssembly](https://sim.tasc.run/core/) without installing anything. Both show a simulated T-Deck Pro keyboard. Press N on Home to open Notes. The [firmware lab](https://lab.tasc.run/) covers local emulation.
 
 With Docker Compose and Core checked out alongside Workspace, run `pnpm dev` for the [interactive simulator](http://127.0.0.1:4177) or `pnpm firmware:screen` for [live ESP32-S3 firmware in QEMU](http://127.0.0.1:4178). Rust is the reference Core. Choose TinyGo in the monitor or start the experimental Core with `pnpm firmware:screen --core tinygo`. See the [local guide](docs/index.md#run-tasc-locally) and [bootstrap report](BOOTSTRAP_REPORT.md). Physical hardware support remains unverified.
 

@@ -42,14 +42,16 @@ for (let page = 1; ; page++) {
   if (list.length < 100) break
 }
 for (const target of repos) {
-  const {name,description,topics} = target
+  const {name,description,topics,homepage} = target
   if (!/^(core|specs|registry|link|gateway|web|workspace|\.github)$/.test(name)) throw Error('Unexpected repository')
+  if (homepage !== 'https://' + (name === '.github' ? 'community' : name) + '.tasc.run/') throw Error('Unexpected homepage for ' + name)
   const path = 'repos/' + owner + '/' + name
   let repo = existing.get(name)
   if (!repo) repo = change('create public ' + name, () => api('orgs/' + owner + '/repos','POST',{name,description,private:false,auto_init:false}), mode === 'bootstrap')
   if (!repo) continue
   if (repo.full_name !== owner + '/' + name || repo.private || repo.archived || repo.fork) throw Error('Unexpected repository ' + name)
   if (repo.description !== description) change([name,repo.description,description], () => api(path,'PATCH',{description}), !repo.description)
+  if (repo.homepage !== homepage) change([name,repo.homepage,homepage], () => api(path,'PATCH',{homepage}), !repo.homepage)
   if (name === org.discussions && !repo.has_discussions) change(name + ' enable discussions',() => api(path,'PATCH',{has_discussions:true}))
   const current = api(path + '/topics').names
   const missing = topics.filter(t => !current.includes(t))

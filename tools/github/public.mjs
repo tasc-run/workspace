@@ -56,12 +56,19 @@ for(const {name} of config('repositories')){
   check(actual?.usesCustomOpenGraphImage && await pixels(actual.openGraphImageUrl,file),'social image '+name)
 }
 
-for (const path of ['/', '/docs/']) {
-  const url = new URL(path, org.blog)
+const docs = 'https://docs.tasc.run/'
+const pages = [
+  org.blog + '/', org.blog + '/docs/', docs, 'https://lab.tasc.run/',
+  'https://sim.tasc.run/', 'https://sim.tasc.run/core/',
+  ...config('repositories').map(repo => repo.homepage),
+]
+for (const url of pages) {
   const response = await fetch(url, { signal: AbortSignal.timeout(20000), redirect: 'manual' })
   const html = await response.text()
-  check(response.status === 200 && html.includes('data-asset="wordmark.svg"') &&
-    html.includes('rel="canonical" href="' + url.href + '"'), 'public site ' + path)
+  const canonical = url === org.blog + '/docs/' ? docs : url
+  const mark = new URL(url).hostname === 'sim.tasc.run' ? 'class="wordmark"' : 'data-asset="wordmark.svg"'
+  check(response.status === 200 && html.includes(mark) &&
+    html.includes('rel="canonical" href="' + canonical + '"'), 'public site ' + url)
 }
 const redirect = await fetch('https://www.tasc.run/docs/?source=verification', {
   method: 'HEAD', signal: AbortSignal.timeout(20000), redirect: 'manual',

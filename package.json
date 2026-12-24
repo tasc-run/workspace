@@ -30,6 +30,7 @@
     "github:verify": "node tools/github/sync.mjs verify && node tools/github/public.mjs",
     "test": "node --test",
     "ui:sync": "node tools/ui.mjs",
-    "check": "node tools/ui.mjs --check && node tools/check.mjs"
+    "public:sync": "node tools/public-assets.mjs",
+    "check": "node tools/ui.mjs --check && node tools/public-assets.mjs --check && node tools/check.mjs"
   }
 }

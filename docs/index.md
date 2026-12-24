@@ -1,5 +1,15 @@
 # Local development
 
+## Try it in a browser
+
+Open the [cartridge simulator](https://sim.tasc.run/) for Notes, Clock and Timer or [run Core as WebAssembly](https://sim.tasc.run/core/). In Core mode, open Notes, save a note with Rust, switch to TinyGo, then restart and reopen Notes. Both builds use one local note of up to 512 UTF-8 bytes. Cartridge mode, local development and QEMU each have separate storage.
+
+The browser runs the system logic compiled from the firmware sources. The [firmware lab](https://lab.tasc.run/) explains how to run the ESP32-S3 image and App Manager locally. Start with the [documentation](https://docs.tasc.run/) or go directly to a project page.
+
+[Core](https://core.tasc.run/) · [Specs](https://specs.tasc.run/) · [Registry](https://registry.tasc.run/) · [Link](https://link.tasc.run/) · [Gateway](https://gateway.tasc.run/) · [Workspace](https://workspace.tasc.run/) · [Web](https://web.tasc.run/) · [Community](https://community.tasc.run/)
+
+## Requirements
+
 Use Node.js 22.23.4 or a newer even-numbered release, pnpm and Git. Run these commands from the workspace
 repository. Web uses Astro and has its own lockfile.
 
@@ -24,7 +34,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 
 | Command | Result |
 | --- | --- |
-| `pnpm dev` | Starts the [browser simulator](http://127.0.0.1:4177). Write a note in Essential, switch to Focus and open Notes again. The note stays in this browser. |
+| `pnpm dev` | Starts the [cartridge simulator](http://127.0.0.1:4177) and [WebAssembly Core](http://127.0.0.1:4177/core/). Essential and Focus share one note in cartridge mode. |
 | `pnpm firmware:screen` | Starts the [QEMU monitor](http://127.0.0.1:4178) with Rust. Use `--core tinygo` to start the experimental build. Both can also be selected in the monitor. |
 | `pnpm firmware:build` | Builds one ESP32-S3 firmware in `../core/firmware/build/<core>/`. Keep these binaries off physical devices. |
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
@@ -95,6 +105,10 @@ Only loopback ports are published. To run the optional Astro dev server with the
 ### Hardware boundary
 
 Use [the host USB tools](../tools/device/README.md) outside Docker. `pnpm device:detect` only lists local port names. Record the [untouched device baseline](https://github.com/tasc-run/core/blob/main/docs/hardware/t-deck-pro.md) before opening a port. Physical flash and restore are disabled until a matching release and recovery path are reviewed. QEMU builds target virtual flash with no T-Deck Pro peripheral drivers.
+
+## Refresh the public simulator and catalog
+
+After changing Core or Registry, run `pnpm public:sync` in Workspace to regenerate the static copies under Web’s `public/sim` and `public/registry`. The command runs locally and leaves unexpected files for review. Review the diff in Web, run `pnpm check` in Workspace and `pnpm test` in Web, then include the generated files in the Web commit. Web deploys from its own main branch after tests. Its release check compares the served pages, assets, WASM modules and catalog with the build.
 
 ## Check the local state
 
