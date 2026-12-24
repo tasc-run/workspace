@@ -8,6 +8,17 @@ Use `symbol.svg` on paper, `symbol-inverted.svg` on ink and `symbol-mono.svg` fo
 
 The brand strings are stored as paths in `outlines.json`. To regenerate them on macOS with a licensed local copy of Helvetica Neue Bold, run `swift outline.swift HelveticaNeue-Bold > outlines.new.json`, compare the result, then replace `outlines.json` if intended. No font files are included. Run `pnpm github:assets` from Workspace to render the full set. The preview typeface defaults to Arial Bold on macOS. Set `TASC_PREVIEW_FONT` to an installed bold sans-serif font file on other systems.
 
+## Tasc Terminal
+
+The [Core simulator](https://sim.tasc.run/core/) and the firmware share an original monospace face for Notes. Select **Notes text** to change the reading size. The title is one step larger, the status line stays at least 12 px and both actions use the body size. **Display** scales the device independently.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="terminal/dark.png">
+  <img src="terminal/light.png" alt="The same 240 by 320 Notes screen at 12, 14, 15 and 17 pixels, fitting 11, 9, 8 and 7 lines respectively.">
+</picture>
+
+The [light sample](terminal/light.png) shows a saved note. The [dark sample](terminal/dark.png) shows a draft with Save enabled. Both use the [Core renderer](https://github.com/tasc-run/core/tree/f2b4d7fc444aaa9421673e737f8bc0765d3f83dc/firmware/fonts) at native resolution. Open the images at full size to inspect the strokes. The [master drawings and generation instructions](https://github.com/tasc-run/core/tree/main/firmware/fonts) live in Core. The [TrueType font](https://sim.tasc.run/TascTerminal-Regular.ttf) and the samples follow the [brand policy](https://github.com/tasc-run/.github/blob/main/BRAND.md).
+
 ## Subsystems
 
 Use the eight [square SVGs](identity/) alongside their names. The same 9 × 9 grid and orange registration point connect the designs. Core uses a perimeter, Specs uses a document, Registry uses a set of packages, Link uses two diagonals, Gateway uses a compass, Workspace uses parallel stripes, Web uses a globe and Community uses a diamond. Preserve the supplied backgrounds on both light and dark surfaces. The palette uses slate `#303638`, paper `#f7f6ef` and signal orange `#ff5626`. The main organization mark remains monochrome.

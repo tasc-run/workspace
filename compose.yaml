@@ -28,6 +28,7 @@ x-idf: &idf
     - &project ../core/firmware:/project:ro
     - &build ../core/firmware/build:/project/build
     - &monitor ../core/tools/emulator:/emulator:ro
+    - &simulator ../core/simulator:/simulator:ro
     - ./tools/qemu.gdbinit:/qemu.gdbinit:ro
 
 services:
@@ -58,7 +59,7 @@ services:
       - *project
       - *build
       - *monitor
-      - ../core/simulator/wordmark.svg:/simulator/wordmark.svg:ro
+      - *simulator
       - ./.qemu:/data
     ports: ["127.0.0.1:4178:4178"]
     command: ["flock", "-n", "-F", "/data/screen.lock", "node", "/emulator/serve.mjs"]

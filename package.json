@@ -8,6 +8,7 @@
     "dev:stop": "docker compose --profile '*' down",
     "firmware:build": "sh tools/firmware.sh build",
     "firmware:test": "sh tools/firmware.sh test",
+    "firmware:ui": "sh tools/firmware.sh ui",
     "firmware:apps": "sh tools/firmware.sh apps",
     "firmware:manager": "sh tools/firmware.sh manager",
     "app:examples": "node ../core/firmware/apps/pack.mjs examples ../core/firmware/build/examples",
