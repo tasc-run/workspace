@@ -31,6 +31,7 @@ for (const repo of repos) {
   }
 }
 
+process.stdout.write(run('core', ['experiments/notes-wasm/bundle.mjs']));
 process.stdout.write(run('core', ['src/inspect.mjs', '--vectors', '../specs/cartridges/vectors.json']));
 const catalog = JSON.parse(run('registry', ['tools/index.mjs']));
 assert.deepEqual(catalog, json('registry/index.json'), 'Stale registry index');

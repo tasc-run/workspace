@@ -38,12 +38,7 @@ case "$mode" in
         exec docker compose run --rm --build -T firmware sh -ec 'sh test/run.sh && node /emulator/smoke.mjs "$1"' sh "${selected:-both}"
         ;;
     apps)
-        apps="$PWD/../core/experiments/notes-wasm"
-        if [ ! -f "$apps/build/rust.wasm" ] || [ ! -f "$apps/build/go.wasm" ]; then
-            echo 'Build both examples first with node ../core/experiments/notes-wasm/build.mjs' >&2
-            exit 1
-        fi
-        exec docker compose run --rm --build -T -v "$apps:/apps:ro" firmware node /apps/verify-qemu.mjs
+        exec docker compose run --rm --build -T firmware node /emulator/smoke.mjs "${selected:-both}" apps
         ;;
     emulate)
         mkdir -p -m 700 .qemu

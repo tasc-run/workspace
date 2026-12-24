@@ -28,7 +28,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:screen` | Starts the [QEMU monitor](http://127.0.0.1:4178) with Rust. Use `--core tinygo` to start the experimental build. Both can also be selected in the monitor. |
 | `pnpm firmware:build` | Builds one ESP32-S3 firmware in `../core/firmware/build/<core>/`. Keep these binaries off physical devices. |
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
-| `pnpm firmware:apps` | After `node ../core/experiments/notes-wasm/build.mjs`, run the Rust and Go WebAssembly examples on Node.js. They exchange one note through firmware running in three successive QEMU processes. |
+| `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
 | `pnpm firmware:emulate` | Opens a separate QEMU console. Type `write Hello`, `reboot`, then `notes` on separate lines. Quit with Ctrl+A followed by X. |
 | `pnpm firmware:debug` | Starts QEMU with the Xtensa debugger and stops in `app_main`. Use `continue` or `quit`. |
 | `pnpm dev:stop` | Stops and removes this Compose project's services. Browser storage and the host build directory remain. |
@@ -43,13 +43,15 @@ pnpm firmware:emulate --core rust
 pnpm firmware:test
 ```
 
-In the monitor, open Notes and save some text. Select the other Core. QEMU starts a fresh process, verifies its firmware identity and returns to Home. Open Notes again to check the saved text. A normal firmware restart keeps the selected Core. Switching does not change the default for a future Compose launch. The first compilation for each Core can take several minutes.
+In the monitor, open Notes and save some text. Under **Notes / WebAssembly**, switch between Rust and Go without restarting. Both implementations read the same note. In the terminal, use `app` to see the running module and its counters, then `app go` or `app rust` to switch. Both trusted modules ship with the firmware. See the [guest sources and rebuild instructions](https://github.com/tasc-run/core/tree/main/experiments/notes-wasm).
+
+Select the other Core. QEMU starts a fresh process, verifies its firmware identity and returns to Home. Open Notes again to check the saved text. A normal firmware restart keeps the selected Core. Every boot starts the Rust app. Switching does not change the default for a future Compose launch. The first compilation for each Core can take several minutes.
 
 The [browser simulator](https://github.com/tasc-run/core/tree/main/simulator) uses TypeScript. Essential and Focus share one note in browser storage. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs on the ESP32-S3 emulator. Its Home menu offers Status, About and Notes. The monitor uses `build/screen/<core>/`, so it can stay open during a CLI run. Run terminal firmware commands one at a time because they share build directories.
 
 The monitor and terminal use separate virtual devices. The monitor persists one 512-byte UTF-8 note in `.qemu/screen.bin`. The terminal uses `.qemu/terminal.bin`. Both files live outside the build directory and are ignored by Git. They are unencrypted. Stop the corresponding process before copying a backup. A different flash size or partition table blocks startup to avoid overwriting data. `pnpm dev:stop` preserves these files. Test and debugger sessions use disposable storage.
 
-The first firmware command downloads a pinned ESP-IDF release, chip tools and Espressif QEMU and builds a Docker image. Allow several minutes and free disk space for the toolchain and Docker build cache. After that, compiling and running the firmware require no external services. If startup fails, inspect `docker compose logs emulator`. After editing simulator sources, reload the server with `docker compose restart simulator` and refresh the browser.
+The first firmware command builds a Docker image with ESP-IDF, chip tools, Espressif QEMU and a pinned wasm3 interpreter. Allow several minutes and free disk space for the toolchain and Docker build cache. After that, compiling and running the firmware require no external services. If startup fails, inspect `docker compose logs emulator`. After editing simulator sources, reload the server with `docker compose restart simulator` and refresh the browser.
 
 Only loopback ports are published. To run the optional Astro dev server with the Web checkout, use `pnpm dev:web` and open [port 4321](http://127.0.0.1:4321/). The first start fetches dependencies into a temporary filesystem. Two additional commands exercise existing fixtures, `docker compose run --rm registry` to print the local catalog and `docker compose run --rm gateway` to print an offline sync proposal. Both exit after printing JSON.
 
