@@ -34,4 +34,14 @@ See the [development guide](docs/index.md) for examples and limitations.
 
 ## License
 
-No license has been selected for this repository yet. No separate permission for data or artwork is implied. Third-party tools retain their own licenses.
+Original automation, configuration, tests and code examples are under
+[Apache 2.0](LICENSE). The UI generator reads [Core source](https://github.com/tasc-run/core/tree/main/src)
+under [MPL 2.0](LICENSES/MPL-2.0.txt). Core material carried into generated
+outputs retains those terms. Asset generators do not grant rights to the
+artwork they encode or produce, including [lettering outlines](design-system/outlines.json).
+
+Original documentation and specifications are under [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
+
+The Tasc name, logos, illustrations and other visual assets are reserved under
+the [brand policy](https://github.com/tasc-run/.github/blob/main/BRAND.md).
+Third-party material, including fonts and dependencies, retains its own terms.
