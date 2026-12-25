@@ -4,7 +4,7 @@
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
-[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Calendar](#calendar-and-device-time-25-december-2026)
+[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Organizer](#organizer-and-installable-apps-25-december-2026)
 
 ## Public release, 24 December 2026
 
@@ -463,6 +463,41 @@ Run `pnpm firmware:test` to prepare both images, then `pnpm firmware:calendar` o
 - `pnpm check` passed with 165 Core tests, 31 Web tests and 12 compatibility vectors. The strict TypeScript check, Rust and Go host tests, native shell tests and UI build comparison passed. The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51759264357) passed after compiling both firmware variants. CI independently confirmed 56 matching Calendar and clock frames and 197 matching system frames per Core. GitHub published the 9,089,435-byte QEMU archive without local writable device storage. `pnpm github:verify` reported zero drift and zero writes.
 
 A real receiver, RTC retention, deep sleep wake, energy use and panel latency remain unverified. [Core #1](https://github.com/tasc-run/core/issues/1) remains open.
+
+## Organizer and installable apps, 25 December 2026
+
+[Calendar](https://sim.tasc.run/core/?app=calendar) · [Clock](https://sim.tasc.run/core/?app=clock) · [Tasks](https://sim.tasc.run/core/?app=tasks) · [User guide](https://docs.tasc.run/#calendar) · [Service contract](https://github.com/tasc-run/specs/blob/main/decisions/0009-organizer.md) · [Storage and recovery](https://github.com/tasc-run/core/blob/main/docs/organizer-storage.md)
+
+This release supersedes the earlier built-in Calendar described above. [Core 117d087](https://github.com/tasc-run/core/commit/117d0873e33e490784695de7b5884ad6635f89e1) supplies scheduling, category access, local reminders and shared storage. Home opens Organizer. Calendar (16,315 bytes), Clock (15,753 bytes) and Tasks (13,668 bytes) ship as separate Rust WebAssembly packages. Both Rust and TinyGo Core accept the same files. The SDK generates service bindings for Rust and Go.
+
+- Calendar offers list, month and week views, Unicode titles and recurrence. Clock provides alarms, timers, a session stopwatch and five world clocks. Tasks supports untimed items, deadlines, reminders and completion.
+- Settings includes English and Italian, display formats, first weekday, category priority, quiet mode, simulated wake and per-release access. Other system screens still use English. The GPS lab and offline rules use 444 reference points with approximate coverage. A closed browser cannot wake for an alert.
+- Firmware migrates the former 16-slot agenda into a system SQLite store. The three categories share 32 slots with up to 79 UTF-8 bytes per title. Browser storage is separate. Both prototypes are unencrypted. Use invented data. Users can keep a local installation. Removing an Organizer package preserves the records.
+
+### Verification on frozen firmware
+
+After a runtime upgrade, both QEMU builds ran with read-only build mounts and disposable test flash. The first SQLite regression run exposed insufficient contiguous memory during a legacy Calculator upgrade. The app manager now retries an allocation failure once after releasing the foreground VM. The previous bank remains selected until commit. Finish edits before changing packages.
+
+| Local measurement | Rust | TinyGo |
+| --- | ---: | ---: |
+| Firmware image bytes | 808,512 | 806,240 |
+| Organizer frames identical to simulator | 113 | 113 |
+| Additional matching system UI frames | 197 | 197 |
+| Free heap at Organizer sample, bytes | 90,172 | 90,172 |
+| SQLite allocation peak, bytes | 19,416 | 19,416 |
+| Minimum free heap reported, bytes | 52,620 | 52,620 |
+| Remaining task stack reported, bytes | 15,200 | 15,200 |
+
+- The Organizer trace exercised installation, consent, Unicode, recurrence, time changes, reminder delivery, wake, revision changes, removal, reinstallation, SQLite integrity and restart under the other Core. The firmware binaries, ELF files and base flash images retained all six SHA-256 digests. Measurements describe this trace only.
+- Both builds passed the App Manager, Calculator, SQL1 migration, multi-page SQLite, 2,048-row capacity and Contacts checks. Host tests covered recovery, corruption, category isolation, permissions and daylight-saving transitions.
+- On the local monitor, the verified private pre-upgrade backup is `.qemu/screen.bin.pre-organizer`. The two Notes packages and all three Organizer packages are present after restarting with the final Rust image. No personal grants were added. Terminal flash remained unchanged. QEMU is local only.
+- [Web 8827e8f](https://github.com/tasc-run/web/commit/8827e8fbcb512bcdf1bb5853045b719d67202036) passed the [production workflow](https://github.com/tasc-run/web/actions/runs/51778502701). The release check compares 70 public targets including the package bytes and shared Wasm service. In an isolated Chrome session at 320 px a sample appointment survived Rust to TinyGo, removal, reinstallation and reload. The same browser session exercised the stopwatch, world clocks, Tasks completion and Italian preferences. A second run on WebKit at 393 px confirmed the Calendar handoff, Clock, Tasks and Italian preferences. Both mobile layouts fit their viewport.
+- Workspace checks passed with 181 Core tests, 32 Web tests, ten additional repository tests and 12 compatibility vectors. The simulator and monitor entrypoints passed strict TypeScript checking. The public asset check matched 48 synchronized files.
+- [Firmware workflow](https://github.com/tasc-run/core/actions/runs/51778308736) tracks the fixed build. Physical GNSS, power use, flash endurance, e-paper and hardware wake still require [Core #1](https://github.com/tasc-run/core/issues/1).
+
+### Portable data remains a proposal
+
+[Draft 0003](https://github.com/tasc-run/specs/blob/main/rfcs/0003-portable-cartridges.md) separates where a package runs from where each calendar, notebook, task list, photo library, map or database lives. It retains optional installation and covers portable, local and mixed data, permissions on a second device, removal, interruption and recovery. No cartridge execution, cross-device transfer or synchronization ships in this release.
 
 ## Remaining checks
 
