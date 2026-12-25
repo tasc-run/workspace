@@ -100,15 +100,15 @@ profile('ecosystem',720,416,'The eight Tasc subsystem marks',
       text(x+112,y+63,32,repo.title,i%2 ? ink : paper,700)
   }).join(''))
 const stack = [
-  ['Notes, Timer, Calculator','Rust and Go packages'],
+  ['Apps and virtual media','Rust and Go packages'],
   ['WebAssembly runtime','wasm3 and App Manager'],
   ['System Core','Rust or TinyGo'],
-  ['Native system services','Storage and framebuffer'],
+  ['Tasc UI and services','TSX views and storage'],
   ['Hardware abstraction','ESP-IDF drivers in QEMU']
 ]
 const planned = [
-  ['Full TSX-to-WASM','Beyond button grids'],
-  ['Software cartridges','On-device loading'],
+  ['More app layouts','Beyond button grids'],
+  ['Physical cartridges','Removable media'],
   ['Companion apps','Native clients'],
   ['Personal gateway','Optional services']
 ]

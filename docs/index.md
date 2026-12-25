@@ -6,7 +6,7 @@
 
 Open the [profile demo](https://sim.tasc.run/) for Essential and Focus or [run Core as WebAssembly](https://sim.tasc.run/core/). In System Core, save a note with Rust, switch to TinyGo on the same device, then restart and reopen Notes. Both builds share that device’s note of up to 512 UTF-8 bytes. To move a note between devices, use [virtual cartridges](#virtual-cartridges).
 
-The browser runs the system logic compiled from the firmware sources. The [firmware lab](https://lab.tasc.run/) explains how to run the ESP32-S3 image and App Manager locally. Start with the [documentation](https://docs.tasc.run/) or go directly to a project page.
+The browser runs the firmware’s system logic compiled to WebAssembly. Timer, Calculator, [Ledger](https://sim.tasc.run/core/?app=ledger) and [Contacts](https://sim.tasc.run/core/?app=contacts) use the same packages here and in local QEMU. The [Organizer apps](#organizer) start installed in the browser. The [firmware lab](https://lab.tasc.run/) explains how to run the ESP32-S3 image and App Manager locally. Start with the [documentation](https://docs.tasc.run/) or go directly to a project page.
 
 [Core](https://core.tasc.run/) · [Specs](https://specs.tasc.run/) · [Registry](https://registry.tasc.run/) · [Link](https://link.tasc.run/) · [Gateway](https://gateway.tasc.run/) · [Workspace](https://workspace.tasc.run/) · [Web](https://web.tasc.run/) · [Community](https://community.tasc.run/)
 
@@ -89,7 +89,7 @@ In QEMU, first run `pnpm firmware:test` and then `TASC_FROZEN=1 pnpm firmware:sc
 
 ### Calculator and the app SDK
 
-Open the [Tasc UI catalog](https://ui.tasc.run/) and compare the web controls with the 240 × 320 native display. Run the same [Calculator in System Core](https://sim.tasc.run/core/?app=calculator). Choose Rust or TinyGo as the system, then choose the package independently. Timer and Calculator share one Home slot. The browser keeps the last ten completed operations separately on each origin.
+Open the [Tasc UI catalog](https://ui.tasc.run/) and compare the web controls with the 240 × 320 native display. Run the same [Calculator in System Core](https://sim.tasc.run/core/?app=calculator). Choose Rust or TinyGo as the system, then choose the package independently. Timer, Calculator, Ledger and Contacts share one Home slot. By default Calculator keeps ten completed operations in local browser storage. The UI catalog and simulator use separate origins. Select [Calculator history on a virtual cartridge](#virtual-cartridges) to take a separate history between devices.
 
 To try the simulated T-Deck keyboard, open Calculator and turn off touch and the timer service in **Hardware lab**. Press each key separately. Alt and Sym apply to the next key only.
 
@@ -103,9 +103,9 @@ To try the simulated T-Deck keyboard, open Calculator and turn off touch and the
 
 The result should be 42. Return Home and press Enter to reopen the selected app. Set **Storage** to **Full** to check that Core blocks launching the app. Restore **Ready**, reopen Calculator and press H to verify that the result survived. Physical key mapping still needs a board test.
 
-In the local monitor, choose **App Manager → Calculator · Rust v5**. Confirm the installation, close the manager, then select **Enable saving**. Enter `6 * 7 =`. Copy the result and try **Paste device**. Update to **Go v6** and use **Older** to find 42. Saving new entries needs another grant. Switch Core, open App Manager and launch Calculator to check the retained record. The device clipboard clears on reboot. Removing Calculator deletes its [private SQLite database](https://github.com/tasc-run/core/blob/main/docs/sqlite.md). The first write grant after a revision 2 or 4 upgrade imports existing history and adds a completion counter in a second table. Typed queries read current rows without writing to flash. Notes stays independent. The web catalog and simulator keep separate browser data.
+In the local monitor, choose **App Manager → Calculator · Rust v5**. Confirm the installation, close the manager, then select **Enable saving**. Enter `6 * 7 =`. Copy the result and try **Paste device**. Update to **Go v6** and use **Older** to find 42. Saving new entries needs another grant. Switch Core, open App Manager and launch Calculator to check the retained record. The device clipboard clears on reboot. Removing Calculator deletes its [private SQLite database](https://github.com/tasc-run/core/blob/main/docs/sqlite.md). The first write grant after a revision 2 or 4 upgrade imports existing history and adds a completion counter in a second table. Typed queries read current rows without writing to flash. Notes stays independent.
 
-The [SDK](https://github.com/tasc-run/core/tree/main/sdk) compiles a limited [TSX view](https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx) into the guest. Use Node.js and the Rust or TinyGo toolchain documented there. Run these commands from Workspace. Stop the live preview with Ctrl+C before installation.
+Core compiles [system screens and built-in app views](../design-system/README.md#declarative-app-views) into the native renderer. The [SDK](https://github.com/tasc-run/core/tree/main/sdk) compiles a limited [TSX view](https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx) into the guest. Use Node.js and the Rust or TinyGo toolchain documented there. Run these commands from Workspace. Stop the live preview with Ctrl+C before installation.
 
 ```sh
 pnpm tasc create counter --language rust
@@ -128,7 +128,7 @@ Open **Settings → Device** in System Core or local QEMU. Use the five pages to
 
 ### Shared controls
 
-Try the [interactive Notes preview](https://docs.tasc.run/#note-preview). For changes to the eleven controls, see the [design system](../design-system/#shared-controls). Run `pnpm ui:sync` to regenerate the firmware header and Web assets, then `pnpm public:sync` after rebuilding Core artifacts. Run `pnpm check` before publishing.
+Try the [interactive Notes preview](https://docs.tasc.run/#note-preview) in Astro. To check native screens in the simulator, run `node --test ../core/simulator/wasm/screens.test.ts` from Workspace. For changes to the eleven controls, see the [design system](../design-system/#shared-controls). Run `pnpm ui:sync` to regenerate the firmware header and Web assets, then `pnpm public:sync` after rebuilding Core artifacts. Run `pnpm check` before publishing.
 
 ### Display settings
 
@@ -180,15 +180,15 @@ pnpm app:inspect ../core/firmware/build/packages/go.tasc
 
 In the monitor, set the Rust app to **Read only**. Switch to Go, edit the shared note and return to Rust. The new text is visible and editing remains disabled for Rust. Select **Read & write** and confirm to restore editing. The device remembers each app's setting across restarts and Core changes. The terminal has independent storage and provides `access read` and `access write`.
 
-The format draft in `../specs/rfcs/0002-app-package.md` covers a single module and its requested permissions. The monitor accepts trusted local apps using `tasc.notes.v0` or `tasc.events.v1`. The first interface can read the entire shared note. The second supports the Timer countdown, the [Organizer service window](https://github.com/tasc-run/specs/blob/main/decisions/0009-organizer.md) and the [compiled TUI1 grid](https://github.com/tasc-run/specs/blob/main/decisions/0006-event-apps.md#button-grid-view). Event apps can keep a 32-bit state. Grid apps can request an additional 512 private bytes. Organizer apps use category grants and system records instead. Only explicit copy and paste operations move up to 31 printable ASCII characters through the volatile device clipboard. The digest checks integrity. There is no publisher authentication or isolation guarantee for untrusted apps.
+The format draft in `../specs/rfcs/0002-app-package.md` covers a single module and its requested permissions. The monitor accepts trusted local apps using `tasc.notes.v0` or `tasc.events.v1`. The first interface can read the entire shared note. The second supports the Timer countdown, the [Organizer service window](https://github.com/tasc-run/specs/blob/main/decisions/0009-organizer.md) and the [compiled TUI1 grid](https://github.com/tasc-run/specs/blob/main/decisions/0006-event-apps.md#button-grid-view). Event apps can keep a 32-bit state. Grid apps can request a private 512-byte window. [Paged SQLite](https://github.com/tasc-run/core/blob/main/docs/sqlite.md#paged-access-with-ledger) lets Contacts and Ledger work with larger data sets one window at a time. Organizer apps use category grants and system records instead. Only explicit copy and paste operations move up to 31 printable ASCII characters through the volatile device clipboard. The digest checks integrity. There is no publisher authentication or isolation guarantee for untrusted apps.
 
-The [browser simulator](https://github.com/tasc-run/core/tree/main/simulator) uses TypeScript. Essential and Focus share one note in browser storage. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs on the ESP32-S3 emulator. Its Home menu offers Status, About, Notes, Settings, the active event app and Organizer. Install Timer or Calculator through the monitor on fresh flash. By default the monitor uses `build/screen/<core>/`, so it can stay open during a CLI run. A frozen monitor reads `build/<core>/` instead. Keep both images unchanged while it is running. Run terminal firmware commands one at a time because they share build directories.
+The [TypeScript profile demo](https://sim.tasc.run/) shares one note between Essential and Focus. [System Core](https://sim.tasc.run/core/) keeps its own note per simulated device. The [firmware](https://github.com/tasc-run/core/tree/main/firmware) runs on the ESP32-S3 emulator. Its Home menu offers Status, About, Notes, Settings, the active event app and Organizer. Install Timer or Calculator through the monitor on fresh flash. By default the monitor uses `build/screen/<core>/`, so it can stay open during a CLI run. A frozen monitor reads `build/<core>/` instead. Keep both images unchanged while it is running. Run terminal firmware commands one at a time because they share build directories.
 
 Monitor devices A and B and the terminal each have independent storage. Each stores display settings, installed apps, grants, private event state, shared Organizer records and one 512-byte UTF-8 note. The monitor uses `.qemu/screen.bin` and `.qemu/screen-b.bin`. The terminal uses `.qemu/terminal.bin`. These files live outside the build directory and are ignored by Git. They are unencrypted. Stop the corresponding process before copying a backup. Before adding the 128 KiB `organizer` partition, the launcher checks for erased space and saves a private `.pre-organizer` copy of a device with `appblocks`. Older layouts use `.pre-appblocks`, `.pre-appdb` or `.pre-apps` according to the original layout. The first successful change to each legacy database moves it to the new format. An unknown layout or existing backup during migration stops startup. `pnpm dev:stop` preserves these files. Test and debugger sessions use disposable storage.
 
 The first firmware command builds a Docker image with ESP-IDF, chip tools, Espressif QEMU and a pinned wasm3 interpreter. Allow several minutes and free disk space for the toolchain and Docker build cache. After that, compiling and running the firmware require no external services. If startup fails, inspect `docker compose logs emulator`. After editing simulator sources, reload the server with `docker compose restart simulator` and refresh the browser.
 
-Only loopback ports are published. To run the optional Astro dev server with the Web checkout, use `pnpm dev:web` and open [port 4321](http://127.0.0.1:4321/). The first start fetches dependencies into a temporary filesystem. Two additional commands exercise existing fixtures, `docker compose run --rm registry` to print the local catalog and `docker compose run --rm gateway` to print an offline sync proposal. Both exit after printing JSON.
+Only loopback ports are published. To run the optional Astro dev server with the Web checkout, use `pnpm dev:web` and open [port 4321](http://127.0.0.1:4321/). The first start fetches dependencies into a temporary filesystem. Two additional commands exercise existing fixtures, `docker compose run --rm registry` to print the local catalog and `docker compose run --rm gateway` to print an offline sync proposal. Both exit after printing JSON. [Link](https://link.tasc.run/) and [Gateway](https://gateway.tasc.run/) use sample files. Device pairing and live synchronization are [planned](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md#milestones).
 
 ### Hardware boundary
 
@@ -215,8 +215,11 @@ pnpm check
   manifest, checks the generated catalog and compares the complete offline
   Link → Gateway → Link preview against fixtures in both repositories.
 
-Use `pnpm ui:sync` to regenerate the firmware header, Web CSS, terminal sizes and SVG arrow paths from Core’s
+Use `pnpm ui:sync` to compile the [system screens](https://github.com/tasc-run/core/blob/main/src/ui/screens.tsx)
+and Cartridges display, and regenerate control metrics, Web CSS, terminal sizes and SVG arrow paths from Core’s
 [controls](https://github.com/tasc-run/core/tree/main/src/ui) and theme palette.
+After a native change, [rebuild the renderer](https://github.com/tasc-run/core/blob/main/firmware/main/ui.md#verification)
+before running `pnpm public:sync` and `pnpm check`.
 This also copies the [design system](../design-system/) wordmark and symbol into Core’s
 simulator. Review both repositories after regeneration. Each remains buildable on its own.
 

@@ -12,6 +12,16 @@ The brand strings are stored as paths in `outlines.json`. To regenerate them on 
 
 The [component map](https://github.com/tasc-run/core/tree/main/src/ui) pairs the eleven native controls with their Astro equivalents. Run `pnpm ui:sync` here after editing Core’s UI metrics, theme or terminal layouts. This updates the firmware header, Web CSS, text sizes and arrow artwork. Run `pnpm check` to detect drift. Use the [interactive preview](https://docs.tasc.run/#note-preview) to check contrast, type size and the 512-byte Notes budget.
 
+## Declarative app views
+
+[Core](https://github.com/tasc-run/core/tree/main/src/ui) declares the system and built-in app screens in `src/ui/screens.tsx`. This includes the Notes editor, Timer countdown, Organizer sheets and notification overlays. The build produces `firmware/main/ui_screens.h`. Firmware and the WebAssembly simulator share the native renderer. The public website uses Astro components.
+
+Run `node --test simulator/wasm/screens.test.ts` from Core to compare complete monochrome frames at all four text sizes. The [screen tests](https://github.com/tasc-run/core/blob/main/simulator/wasm/screens.test.ts) exercise screen states, control focus, Italian labels and reminders against the checked-in renderer.
+
+The [Calculator example](https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx) declares two text bindings and a grid of up to 20 buttons inside a stack. The [experimental SDK](https://ui.tasc.run/#sdk) compiles this fixed TSX structure into the WebAssembly app. The host handles layout, input, focus and rendering. The guest compiler accepts this subset of the broader design system.
+
+Compare [Calculator’s HTML controls and native display](https://ui.tasc.run/) or [run the package in System Core](https://sim.tasc.run/core/?app=calculator). More flexible guest layouts and physical e-paper measurements remain on the [roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md#milestones).
+
 ## Tasc Terminal
 
 The [Core simulator](https://sim.tasc.run/core/) and firmware use one monospace face and type scale throughout the system. Open **Home → Settings** for 12, 14, 15 (default) or 17 px and System, Light or Dark. Titles are one step larger, captions stay at least 12 px and actions use the body size. **Device & display** shows the simulated model’s available features and adjusts the scale of the whole device.
@@ -21,7 +31,7 @@ The [Core simulator](https://sim.tasc.run/core/) and firmware use one monospace 
   <img src="terminal/system-light.png" alt="Home, Status, About and Notes at 15 pixels with the same title, labels, menu and controls.">
 </picture>
 
-Compare all four sizes on Home in [light](terminal/home-light.png) or [dark](terminal/home-dark.png) mode. These captures come from [System Core](https://github.com/tasc-run/core/tree/0dc1f8cb646381498b8e76ea5218d34dc0329a35/firmware/fonts) at native resolution. Home’s five selectable rows are 44, 46, 46 and 44 panel pixels tall. The height is capped to fit both bars at larger text sizes. The physical key legends and the boot wordmark stay fixed.
+Compare all four sizes on Home in [light](terminal/home-light.png) or [dark](terminal/home-dark.png) mode. These native-resolution captures from [System Core](https://github.com/tasc-run/core/tree/0dc1f8cb646381498b8e76ea5218d34dc0329a35/firmware/fonts) predate the Organizer row. The [current launcher](https://sim.tasc.run/core/) has six rows, including a slot shared by Timer, Calculator, Ledger and Contacts. The physical key legends and the boot wordmark stay fixed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="terminal/settings-dark.png">

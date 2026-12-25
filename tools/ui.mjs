@@ -1,9 +1,12 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { layouts, layoutFor } from '../../core/simulator/caret.ts'
+import { compileScreens } from '../../core/src/ui/screens.ts'
+import { renderCartridges } from '../../core/simulator/cartridges.ts'
 
 const terminal = { defaultSize: layoutFor(0).size, sizes: layouts.map(({ size }) => size) }
 const local = path => new URL('../../' + path, import.meta.url)
-const json = path => JSON.parse(readFileSync(local(path)))
+const source = path => readFileSync(local(path), 'utf8')
+const json = path => JSON.parse(source(path))
 const {font,control,select,button,row,toggle,stack,grid,progress,dialog,status,focus,states} = json('core/src/ui/components.json')
 const palette = json('core/src/themes.json')
 const check = process.argv.includes('--check')
@@ -77,6 +80,8 @@ const header = `// Generated from src/ui/components.json by Workspace. Run pnpm 
 `
 const files = [
   ['core/firmware/main/ui_contract.h', header],
+  ['core/firmware/main/ui_screens.h', compileScreens(source('core/src/ui/screens.tsx'))],
+  ['core/simulator/index.html', renderCartridges(source('core/simulator/cartridges.tsx'), source('core/simulator/index.html'))],
   ['web/public/components.css', css],
   ['web/src/components/terminal.json', JSON.stringify(terminal, null, 2) + '\n'],
   ['web/src/components/arrows.json', readFileSync(local('core/src/ui/arrows.json'), 'utf8')],
