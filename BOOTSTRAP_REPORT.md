@@ -4,7 +4,7 @@
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
-[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Organizer](#organizer-and-installable-apps-25-december-2026) · [Virtual cartridges](#virtual-cartridges-25-december-2026) · [Portable SQLite history](#portable-sqlite-history-25-december-2026) · [Portable Contacts](#portable-contacts-25-december-2026)
+[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Organizer](#organizer-and-installable-apps-25-december-2026) · [Virtual cartridges](#virtual-cartridges-25-december-2026) · [Portable SQLite history](#portable-sqlite-history-25-december-2026) · [Portable Contacts](#portable-contacts-25-december-2026) · [Secure Storage](#secure-storage-and-microsd-25-december-2026)
 
 ## Public release, 24 December 2026
 
@@ -582,6 +582,35 @@ The first portable Contacts write upgrades the cartridge to `TASCART/3`. Back up
 The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51808728312) passed on the published Core commit. Both Contacts traces reproduced the local heap and SQLite readings. The downloaded 21-file archive matched GitHub’s SHA-256 digest `ba0f26f9a0eb3e7740cc2a12a059d2a02e10638b989f20d84b498d7e25bdae7a`. Both 4 MiB emulator images contained the corresponding firmware at offset `0x10000` and erased settings and app partitions. The two Contacts packages matched the checked-in releases byte for byte. All 20 Workspace tests passed.
 
 Only reviewed Contacts Rust v1 and Go v2 and Calculator Rust v5 and Go v6 can bind these databases. Ledger remains local. Names are trimmed printable ASCII. Phone numbers are digits with an optional leading plus sign. Both fields are limited to 16 bytes. Use synthetic data only. Storage is unencrypted. Physical cartridges, hardware removal and power-loss recovery still require validation.
+
+## Secure Storage and microSD, 25 December 2026
+
+[Try the protected simulator](https://sim.tasc.run/core/?secure=1#cartridge-lab) · [Walkthrough](https://docs.tasc.run/#secure-storage) · [Rust and Go SDK](https://github.com/tasc-run/core/blob/main/sdk/secure-storage.md) · [Storage decision](https://github.com/tasc-run/specs/blob/main/decisions/0013-secure-storage.md)
+
+[Core 37922b5](https://github.com/tasc-run/core/commit/37922b5) builds on the private device and guest work in [89a7848](https://github.com/tasc-run/core/commit/89a7848) and [a56f4e8](https://github.com/tasc-run/core/commit/a56f4e8). Browser and local QEMU profiles A–Z have separate device codes. An independent cartridge code opens an encrypted export across devices. A guest works on the cartridge while the destination device stays locked. Only selected content saved to the cartridge travels. The standard profiles remain unencrypted. No automatic migration, automatic sync, divergent copy merge or code reset is provided.
+
+### Local evidence
+
+- The protected browser flow passed in Chrome and WebKit. A → B → C → A retained contact edits, refused the wrong code and opened the exported file in a fresh browser context. The same flow also passed against the public simulator in Chrome.
+- `pnpm firmware:test` passed the host tests, 197 UI frame comparisons per Core against the simulator, cold restart, cross-boot and package lifecycle checks. An ESP-IDF-backed host test exchanged nine payload sizes from 1 byte to 3 MiB with Web Crypto. File tests covered read-only access, stale media, interrupted renames and backup recovery. The 3 MiB result measures the codec, not sustained card throughput.
+- `pnpm firmware:secure` ran on two frozen images. Rust A → browser modules → TinyGo B → A and the reverse passed. The firmware authenticated the full encrypted image on a temporary FAT volume in PSRAM, validated selected content and returned encrypted replacements. Wrong device and cartridge codes, altered bytes and read-only writes were refused. The six ELF, application and QEMU image hashes stayed unchanged.
+- The local monitor transferred three contacts and a portable note across A → B → C → A. Rust on B and TinyGo on C changed only the cartridge. All three private flash hashes stayed unchanged during guest sessions. Private notes reopened after restart. A Rust app wrote a private SDK value and its Go update recovered it. Secret slots stay on the device.
+- Development found a PSRAM digest failure, intermittent serial framing stalls and an interrupted build when storage filled. The new path hashes internal-memory blocks, waits for bounded UART acknowledgements and preserves transfer errors. The test runs above were repeated after the fixes. The regular monitor retained its private partitions, its cartridge and its terminal flash. The protected monitor uses a separate directory and loopback port 4179.
+- Workspace tests passed 20 checks. The cross-repository check passed 290 Core tests, 36 Web tests, ten other repository tests, 12 compatibility vectors and 59 public asset comparisons. Strict TypeScript checks passed. The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51830994473) tracks the published build separately.
+
+### Hardware boundary
+
+Both Rust and TinyGo compiled for `tdeck-pro-v10` and `tdeck-pro-v11`. All four board binaries passed first enrollment, subsequent unlock, wrong-key rejection and nonblank legacy refusal on disposable QEMU flash. The Rust and TinyGo application images leave approximately 5% of the development application partition free. Run `TASC_BOARD=tdeck-pro-v11 pnpm firmware:board --core rust` with the matching revision and desired Core. This command only builds.
+
+The [SDSPI driver](https://github.com/tasc-run/core/tree/main/firmware/drivers/cartridge) expects an existing FAT card and a protected export named `TASC.SEC`. It never formats physical media. The [UART utility](https://github.com/tasc-run/core/tree/main/tools/board) unlocks a board with its own code before asking for the cartridge code. Nine protocol tests passed. Guest boot is limited to the browser and QEMU. The trusted host and serial wire can see unlocked data. Secure boot, hardware key custody, protection from full-image rollback and an independent security audit remain open. Use synthetic data.
+
+[Core #1](https://github.com/tasc-run/core/issues/1) remains open with a physical microSD checklist. No physical device was available. Check the actual flash layout, PSRAM mode, shared bus, keyboard, screen, memory headroom, removal and power-loss recovery before claiming board support. Preserve the baseline and a recovery path before any flash operation.
+
+### Publication
+
+[Specs 03a711c](https://github.com/tasc-run/specs/commit/03a711c) updates the decision and [roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md). [Web f4cdbed](https://github.com/tasc-run/web/commit/f4cdbed) passed the [production workflow](https://github.com/tasc-run/web/actions/runs/51831029089). Independent live verification checked 75 URLs, including the simulator, documentation, subsystem sites and their assets. Interactive QEMU remains local.
+
+The [organization profile](https://github.com/tasc-run) and existing [welcome discussion](https://github.com/orgs/tasc-run/discussions/1) now link to the protected experiment and explain the hardware boundary. Public HTML and the open issue were checked after publication. Browser captures of the profile, guide and simulator at 393 and 1440 pixels showed no horizontal overflow. No new communication channel or duplicate issue was created.
 
 ## Remaining checks
 

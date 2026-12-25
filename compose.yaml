@@ -30,9 +30,11 @@ x-idf: &idf
     - &build ../core/firmware/build:/project/build
     - &monitor ../core/tools/emulator:/emulator:ro
     - &simulator ../core/simulator:/simulator:ro
+    - ../core/firmware/drivers:/firmware/drivers:ro
     - ../core/examples/calculator/dist:/examples/calculator/dist:ro
     - ../core/examples/ledger/dist:/examples/ledger/dist:ro
     - ../core/examples/contacts/dist:/examples/contacts/dist:ro
+    - ../core/examples/secure-note/dist:/examples/secure-note/dist:ro
     - ../core/examples/calendar/dist:/examples/calendar/dist:ro
     - ../core/examples/clock/dist:/examples/clock/dist:ro
     - ../core/examples/tasks/dist:/examples/tasks/dist:ro
@@ -49,6 +51,7 @@ services:
       - ../core/examples/calculator/dist:/project/examples/calculator/dist:ro
       - ../core/examples/ledger/dist:/project/examples/ledger/dist:ro
       - ../core/examples/contacts/dist:/project/examples/contacts/dist:ro
+      - ../core/examples/secure-note/dist:/project/examples/secure-note/dist:ro
       - ../core/examples/calendar/dist:/project/examples/calendar/dist:ro
       - ../core/examples/clock/dist:/project/examples/clock/dist:ro
       - ../core/examples/tasks/dist:/project/examples/tasks/dist:ro
@@ -79,6 +82,7 @@ services:
       - ../core/examples/calculator/dist:/examples/calculator/dist:ro
       - ../core/examples/ledger/dist:/examples/ledger/dist:ro
       - ../core/examples/contacts/dist:/examples/contacts/dist:ro
+      - ../core/examples/secure-note/dist:/examples/secure-note/dist:ro
       - ../core/examples/calendar/dist:/examples/calendar/dist:ro
       - ../core/examples/clock/dist:/examples/clock/dist:ro
       - ../core/examples/tasks/dist:/examples/tasks/dist:ro

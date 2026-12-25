@@ -37,6 +37,9 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | Command | Result |
 | --- | --- |
 | `pnpm dev` | Starts the [cartridge simulator](http://127.0.0.1:4177) and [WebAssembly Core](http://127.0.0.1:4177/core/). Essential and Focus share one note in cartridge mode. |
+| `TASC_BOARD=tdeck-pro-v11 pnpm firmware:board --core rust` | Compile an experimental microSD target without flashing. Choose `tdeck-pro-v10` or `tdeck-pro-v11` and either Core. Read the [hardware protocol](https://github.com/tasc-run/core/blob/main/docs/hardware/t-deck-pro.md) and [serial development guide](https://github.com/tasc-run/core/tree/main/tools/board) before using a board. |
+| `pnpm firmware:secure-screen` | Run the [protected monitor](http://127.0.0.1:4179/) on loopback. Keep the recovery codes outside the checkout. |
+| `pnpm firmware:secure` | Test protected profiles, app data and encrypted media on both frozen images. Includes a three-device guest transfer. |
 | `pnpm firmware:screen` | Starts the [QEMU monitor](http://127.0.0.1:4178) with Rust. Use `--core tinygo` to start the experimental build. Both can also be selected in the monitor. |
 | `pnpm firmware:build` | Builds one ESP32-S3 firmware in `../core/firmware/build/<core>/`. Keep these binaries off physical devices. |
 | `pnpm firmware:ui` | Compare the boot logo, Home, Status, About, Notes, Settings, Device, Power, Sleep and Timer in WebAssembly and local QEMU with the same input data on temporary flash. Check [Tasc Terminal](https://github.com/tasc-run/core/tree/main/firmware/fonts) at 12, 14, 15 and 17 px with both cores. |
@@ -78,6 +81,8 @@ The simulator includes [Calendar](https://sim.tasc.run/core/?app=calendar), [Clo
 Use `pnpm firmware:calendar` for the automated run. The [Organizer guide](https://github.com/tasc-run/core/blob/main/docs/calendar.md) explains recurrence and the shared limit of 32 records. The [storage guide](https://github.com/tasc-run/core/blob/main/docs/organizer-storage.md) covers the one-time import of a valid legacy agenda and recovery.
 
 ### Virtual cartridges
+
+[Protected profiles](https://sim.tasc.run/core/?secure=1#cartridge-lab) support independent devices A–Z and guest access with just the cartridge code. For local QEMU, first run `pnpm firmware:test`, then `pnpm firmware:secure-screen`. Use the [recovery and transfer guide](https://github.com/tasc-run/core/blob/main/docs/secure-storage.md). These profiles use `.qemu/secure/` and leave existing plaintext devices untouched.
 
 Open [System Core](https://sim.tasc.run/core/#cartridge-lab) or the [local monitor](http://127.0.0.1:4178/). In **Virtual cartridge**, choose Device A, insert and save a sample note or task. Eject, select Device B and insert the same cartridge. Approve access, edit, then eject and return to A. Use **Export** and **Import** to move a `.tascart` file between the two environments. Data is unencrypted.
 
