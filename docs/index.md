@@ -43,6 +43,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
 | `pnpm firmware:pages` | Load Ledger on disposable flash with both frozen SQL3 builds. Verify 256 entries after restart, guest and Core changes. Set `TASC_DB_STRESS=1` for 100 extra edits per app and Core pairing. |
+| `pnpm firmware:calendar` | Check [Calendar and Date & time](https://github.com/tasc-run/core/blob/main/docs/calendar.md) on both frozen images and disposable devices. Compare frames, UTC, synthetic GPS, manual offset, reminders, edits, restarts and acknowledgements across Cores. |
 | `pnpm firmware:contacts` | Exercise [Contacts](https://sim.tasc.run/core/?app=contacts) on disposable flash with both frozen SQL3 builds. Check 17 records, search, editing, copy, update, restart, deletion and reuse. `TASC_DB_STRESS=1` fills 64 slots and checks overflow. |
 | `pnpm firmware:capacity` | Fill 64 pages on each frozen build with `appblocks`. Check 2,048 entries, a Rust-to-Go update, 32 edits, rotation, restart and removal on disposable flash. |
 | `pnpm firmware:sqlite` | Inspect Calculator’s private SQLite rows after update and reboot. Test isolation, removal and migration and measure heap on both existing QEMU builds. Use `TASC_DB_STRESS=1 pnpm firmware:sqlite` to add 100 saves per guest and Core. |
@@ -88,6 +89,8 @@ pnpm tasc build counter
 pnpm tasc dev counter
 pnpm tasc install counter/build/counter.tasc
 ```
+
+Calendar and Date & time require firmware built with the system agenda services. In the monitor, choose Calendar from Home. Use Settings → Date & time to select manual or GPS mode. Select a synthetic position in Hardware lab. Keep sample data separate from real contacts and calendars.
 
 With a compatible firmware pair, `TASC_FROZEN=1 pnpm firmware:screen` reuses both images. `pnpm firmware:widgets` tests the packaged Calculator releases on temporary flash without changing your monitor’s storage.
 

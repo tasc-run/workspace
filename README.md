@@ -14,6 +14,8 @@ Try [Cartridges](https://sim.tasc.run/) or [Core in WebAssembly](https://sim.tas
 
 Compare [Calculator’s native and web controls](https://ui.tasc.run/), [run Calculator in System Core](https://sim.tasc.run/core/?app=calculator) or use the [app SDK](docs/index.md#calculator-and-the-app-sdk) to create a Rust or Go app. Once both compatible images are built, `pnpm firmware:widgets` runs the Calculator upgrade and private history tests on disposable flash with a read-only firmware mount. `pnpm firmware:sqlite` checks the [private databases](https://github.com/tasc-run/core/blob/main/docs/sqlite.md), versioned migrations, typed queries, isolation and memory use on both cores.
 
+[Try Calendar](https://sim.tasc.run/core/?app=calendar) and [set the virtual clock](https://docs.tasc.run/#date-time). The system stores appointments in UTC and displays local time. `pnpm firmware:calendar` compares the browser renderer with both frozen firmware builds on disposable flash.
+
 [Open Contacts](https://sim.tasc.run/core/?app=contacts) to create and search synthetic records. From this checkout run `pnpm firmware:contacts` on both existing QEMU builds. Set `TASC_DB_STRESS=1` to fill the directory and verify all 64 entries across an app update, restart and Core change. [Controls and storage layout](https://github.com/tasc-run/core/tree/main/examples/contacts).
 
 [Try Ledger](https://sim.tasc.run/core/?app=ledger) to explore the paged storage API. Run `pnpm firmware:pages` for a 256-entry private SQLite file on both QEMU builds. Use `TASC_DB_STRESS=1 pnpm firmware:pages` for repeated edits and memory samples. Run `pnpm firmware:capacity` to verify 2,048 entries across 64 pages, a Rust-to-Go package update and recovery after flash rotation.

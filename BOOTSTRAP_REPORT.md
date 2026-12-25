@@ -4,7 +4,7 @@
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
-[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026)
+[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Calendar](#calendar-and-device-time-25-december-2026)
 
 ## Public release, 24 December 2026
 
@@ -431,6 +431,38 @@ Both runs recorded one zone rotation during filling. SQLite reported zero outsta
 [Web 6e64e4a](https://github.com/tasc-run/web/commit/6e64e4a6e5de50c8828e0e3e2c0790ecb87cb904) passed its [production workflow](https://github.com/tasc-run/web/actions/runs/51754575303). All 63 public targets matched the local build. Chrome at 1,280 px and WebKit at 393 and 320 px passed a 17-entry test including touch or keyboard input, filtering, guest and Core changes, editing, reload and deletion. The virtual keyboard accepted Shift, Alt, digits and Enter on both engines. A separate Chrome test filled 64 records with 16-byte fields, checked synthetic copy and paste events, rejected overflow and recovered the last entry after reload. Ledger and Calculator passed regression checks at all three widths.
 
 `pnpm check` passed, including 153 Core tests, 31 Web tests and 12 compatibility vectors. The changed TypeScript modules also passed the strict compiler check. The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51754361315) passed after building both images in CI and running the 17-record Contacts test with those images frozen. Both app packages in the 9,000,055-byte QEMU archive matched the simulator releases byte for byte. The archive passed its integrity check and contained no local monitor flash or standalone SQLite files. `pnpm github:verify` reported zero drift and zero writes after publication.
+
+## Calendar and device time, 25 December 2026
+
+[Open Calendar](https://sim.tasc.run/core/?app=calendar) · [Set the clock](https://docs.tasc.run/#date-time) · [Implementation guide](https://github.com/tasc-run/core/blob/main/docs/calendar.md) · [Service contract](https://github.com/tasc-run/specs/blob/main/decisions/0008-calendar.md)
+
+[Core b783da1](https://github.com/tasc-run/core/commit/b783da1af70df4cfd9aba3e81a38bd07582fa562) and [Specs 2301db3](https://github.com/tasc-run/specs/commit/2301db3151fe68a2063f1524243560ee6dd0a6ed) add a system calendar to the sixth Home row and Date & time to Settings. The system owns the clock, appointment records and alarm selection. Other installed apps keep their existing slot and permissions. This release requires an updated firmware pair. It adds no guest access to calendar data.
+
+- Each system store holds 16 appointments in 512 bytes, with a separate clock preference record. Appointments are UTC instants. The UI displays local time and accepts a 14-character printable ASCII title. Alarms can be off, at the start, 10 minutes early or one hour early.
+- In manual mode the device persists a time difference from the host and a fixed UTC offset. Automatic mode accepts time and position from a simulated GPS receiver. No location permission is requested. The offline resolver covers test areas around Rome, Milan, Paris, Berlin, London and Tokyo. Unmapped positions use the configured fallback offset. No fix or blocked sensors use host UTC and the fallback.
+- Reminders appear inside Tasc. A banner opens the appointment from Home. A compact bell leaves edit controls available. Missed reminders are checked on resume. The browser does not deliver system notifications after tab closure. Data is local and unencrypted. Use invented appointments only.
+
+### Verification
+
+Run `pnpm firmware:test` to prepare both images, then `pnpm firmware:calendar` on read-only builds. All synthetic appointments were entered on disposable QEMU devices or isolated browser contexts.
+
+| Local result | Rust Core | TinyGo Core |
+| --- | ---: | ---: |
+| Firmware executable | 750,144 B | 747,824 B |
+| Browser Core module | 9,225 B | 9,246 B |
+| Calendar and clock frames matching the browser byte for byte | 56 | 56 |
+| Existing system frames matching the browser | 197 | 197 |
+| Appointments retained across the capacity test | 16 | 16 |
+
+- The [shared test](https://github.com/tasc-run/core/blob/main/tools/emulator/calendar.mjs) checked leap day, rejected invalid dates and times, changed the manual clock, rebooted, injected a separate GPS time, blocked sensors and crossed a daylight saving transition. It then edited an appointment, cancelled deletion, signalled an alarm during an unsaved Notes preview, reopened it after restart, acknowledged it and verified deletion after a Core change. Both switch directions passed. All six firmware, ELF and initial flash hashes stayed unchanged during verification.
+- Regression tests cover loss of the GPS fix while renaming an appointment, changing the reminder on an acknowledged item, invalid storage readback and millisecond wrap. A separate local capacity run on each Core rejected entry 17, slept across New Year, delivered 15 pending reminders in order and kept the sixteenth silent. A restart preserved all acknowledgements.
+- The six supported centers matched the local Intl timezone data (2026e) in 10,800 checks per Core. The cases sampled every month from 2000 to 2099 and minutes around European seasonal transitions. Future rule changes still require an update.
+- Chrome at 1,280 px and WebKit at 393 px drove the real local monitor through manual setup, typing, reminder delivery, reboot, a Core switch, acknowledgement, synthetic GPS and deletion. The existing monitor was backed up locally before updating the executable. Its NVS, app and database regions matched the backup byte for byte. The independent terminal image was unchanged.
+- [Web dfafbff](https://github.com/tasc-run/web/commit/dfafbffac5ab0cf38deebd8bccad43f6784c850e) passed its [production workflow](https://github.com/tasc-run/web/actions/runs/51759455038). All 65 checked resources matched the build. Chrome at 1,280 px and WebKit at 393 and 320 px passed the public Calendar, Contacts, Ledger and Calculator exercises. The local Calculator script now locates its row by name after the launcher gained a sixth row.
+- A real-minute trial left Home open without input. The public simulator displayed its reminder 346 ms after the boundary and the local monitor 938 ms after it. This was one observation on the test computer. It does not measure hardware wake latency.
+- `pnpm check` passed with 165 Core tests, 31 Web tests and 12 compatibility vectors. The strict TypeScript check, Rust and Go host tests, native shell tests and UI build comparison passed. The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51759264357) includes the same Calendar comparison after compiling both firmware variants.
+
+A real receiver, RTC retention, deep sleep wake, energy use and panel latency remain unverified. [Core #1](https://github.com/tasc-run/core/issues/1) remains open.
 
 ## Remaining checks
 
