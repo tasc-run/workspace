@@ -35,6 +35,11 @@ x-idf: &idf
     - ../core/examples/ledger/dist:/examples/ledger/dist:ro
     - ../core/examples/contacts/dist:/examples/contacts/dist:ro
     - ../core/examples/secure-note/dist:/examples/secure-note/dist:ro
+    - ../core/examples/pack/dist:/examples/pack/dist:ro
+    - ../core/examples/units/dist:/examples/units/dist:ro
+    - ../core/examples/trail/dist:/examples/trail/dist:ro
+    - ../core/examples/mesh/dist:/examples/mesh/dist:ro
+    - ../core/examples/find-me/dist:/examples/find-me/dist:ro
     - ../core/examples/calendar/dist:/examples/calendar/dist:ro
     - ../core/examples/clock/dist:/examples/clock/dist:ro
     - ../core/examples/tasks/dist:/examples/tasks/dist:ro
@@ -52,6 +57,11 @@ services:
       - ../core/examples/ledger/dist:/project/examples/ledger/dist:ro
       - ../core/examples/contacts/dist:/project/examples/contacts/dist:ro
       - ../core/examples/secure-note/dist:/project/examples/secure-note/dist:ro
+      - ../core/examples/pack/dist:/project/examples/pack/dist:ro
+      - ../core/examples/units/dist:/project/examples/units/dist:ro
+      - ../core/examples/trail/dist:/project/examples/trail/dist:ro
+      - ../core/examples/mesh/dist:/project/examples/mesh/dist:ro
+      - ../core/examples/find-me/dist:/project/examples/find-me/dist:ro
       - ../core/examples/calendar/dist:/project/examples/calendar/dist:ro
       - ../core/examples/clock/dist:/project/examples/clock/dist:ro
       - ../core/examples/tasks/dist:/project/examples/tasks/dist:ro
@@ -83,6 +93,11 @@ services:
       - ../core/examples/ledger/dist:/examples/ledger/dist:ro
       - ../core/examples/contacts/dist:/examples/contacts/dist:ro
       - ../core/examples/secure-note/dist:/examples/secure-note/dist:ro
+      - ../core/examples/pack/dist:/examples/pack/dist:ro
+      - ../core/examples/units/dist:/examples/units/dist:ro
+      - ../core/examples/trail/dist:/examples/trail/dist:ro
+      - ../core/examples/mesh/dist:/examples/mesh/dist:ro
+      - ../core/examples/find-me/dist:/examples/find-me/dist:ro
       - ../core/examples/calendar/dist:/examples/calendar/dist:ro
       - ../core/examples/clock/dist:/examples/clock/dist:ro
       - ../core/examples/tasks/dist:/examples/tasks/dist:ro

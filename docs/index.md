@@ -38,6 +38,8 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | --- | --- |
 | `pnpm dev` | Starts the [cartridge simulator](http://127.0.0.1:4177) and [WebAssembly Core](http://127.0.0.1:4177/core/). Essential and Focus share one note in cartridge mode. |
 | `TASC_BOARD=tdeck-pro-v11 pnpm firmware:board --core rust` | Compile an experimental microSD target without flashing. Choose `tdeck-pro-v10` or `tdeck-pro-v11` and either Core. Read the [hardware protocol](https://github.com/tasc-run/core/blob/main/docs/hardware/t-deck-pro.md) and [serial development guide](https://github.com/tasc-run/core/tree/main/tools/board) before using a board. |
+| `pnpm firmware:travel` | Verify Pack and Units on both frozen images. Includes protected SQLite, clipboard, upgrades, capacity and frame comparisons. |
+| `pnpm firmware:field` | Run [Field lab](https://github.com/tasc-run/core/blob/main/docs/field-lab.md) with two disposable QEMU profiles, sample fixes and simulated Meshtastic and MeshCore messages. No radio is opened. |
 | `pnpm firmware:secure-screen` | Run the [protected monitor](http://127.0.0.1:4179/) on loopback. Keep the recovery codes outside the checkout. |
 | `pnpm firmware:secure` | Test protected profiles, app data and encrypted media on both frozen images. Includes a three-device guest transfer. |
 | `pnpm firmware:screen` | Starts the [QEMU monitor](http://127.0.0.1:4178) with Rust. Use `--core tinygo` to start the experimental build. Both can also be selected in the monitor. |

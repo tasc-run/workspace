@@ -8,6 +8,8 @@
     "dev:stop": "docker compose --profile '*' down",
     "tasc": "../core/sdk/tasc",
     "firmware:portable": "sh tools/firmware.sh portable",
+    "firmware:field": "sh tools/firmware.sh field",
+    "firmware:travel": "sh tools/firmware.sh travel",
     "firmware:secure": "sh tools/firmware.sh secure",
     "firmware:secure-screen": "sh tools/firmware.sh secure-screen",
     "firmware:portable-contacts": "sh tools/firmware.sh portable-contacts",

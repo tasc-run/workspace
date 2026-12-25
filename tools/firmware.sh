@@ -48,7 +48,7 @@ case "$mode" in
         exec docker compose run --rm --no-deps -T -e TASC_FROZEN=1 -e TASC_PROTECTED=1 -e PORT=4179 \
             -p 127.0.0.1:4179:4179 -v "$PWD/.qemu/secure:/data" -v "$PWD/../core/firmware/build:/project/build:ro" emulator
         ;;
-    widgets|sqlite|pages|capacity|contacts|calendar|portable|portable-db|portable-contacts|secure)
+    widgets|sqlite|pages|capacity|contacts|calendar|portable|portable-db|portable-contacts|secure|travel|field)
         exec docker compose run --rm --no-deps -T -e TASC_FROZEN=1 -e TASC_DB_STRESS="${TASC_DB_STRESS:-0}" \
             -v "$PWD/../core/firmware/build:/project/build:ro" firmware node "/emulator/$mode.mjs"
         ;;
@@ -74,7 +74,7 @@ case "$mode" in
         echo "Tasc QEMU · $TASC_CORE  http://127.0.0.1:4178/"
         ;;
     *)
-        echo 'Expected build, board, test, widgets, sqlite, pages, capacity, contacts, calendar, portable, portable-db, portable-contacts, secure, secure-screen, ui, apps, manager, emulate, debug or screen.' >&2
+        echo 'Expected build, board, test, widgets, sqlite, pages, capacity, contacts, calendar, portable, portable-db, portable-contacts, secure, travel, field, secure-screen, ui, apps, manager, emulate, debug or screen.' >&2
         exit 2
         ;;
 esac
