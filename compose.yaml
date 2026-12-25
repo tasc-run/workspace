@@ -91,7 +91,7 @@ services:
     ports: ["127.0.0.1:4178:4178"]
     command: ["flock", "-n", "-F", "/data/screen.lock", "node", "/emulator/serve.mjs"]
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4178/').then(r=>process.exit(r.ok?0:1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 4178) + '/').then(r=>process.exit(r.ok?0:1))"]
       interval: 20s
       start_interval: 3s
       timeout: 4s
