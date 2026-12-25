@@ -43,6 +43,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
 | `pnpm firmware:pages` | Load Ledger on disposable flash with both frozen SQL3 builds. Verify 256 entries after restart, guest and Core changes. Set `TASC_DB_STRESS=1` for 100 extra edits per app and Core pairing. |
+| `pnpm firmware:portable-db` | Verify private Calculator SQLite history on a virtual cartridge with independent device flash, read-only checks and a browser edit. |
 | `pnpm firmware:portable` | Verify [virtual cartridges](#virtual-cartridges) between independent devices with both frozen builds, a browser Wasm handoff and a SQLite attachment. |
 | `pnpm firmware:calendar` | Exercise [Organizer](#organizer) on both frozen firmware builds with disposable flash. Compare the simulator with local QEMU and check that system records survive a restart. |
 | `pnpm firmware:contacts` | Exercise [Contacts](https://sim.tasc.run/core/?app=contacts) on disposable flash with both frozen SQL3 builds. Check 17 records, search, editing, copy, update, restart, deletion and reuse. `TASC_DB_STRESS=1` fills 64 slots and checks overflow. |
@@ -78,6 +79,8 @@ Use `pnpm firmware:calendar` for the automated run. The [Organizer guide](https:
 ### Virtual cartridges
 
 Open [System Core](https://sim.tasc.run/core/#cartridge-lab) or the [local monitor](http://127.0.0.1:4178/). In **Virtual cartridge**, choose Device A, insert and save a sample note or task. Eject, select Device B and insert the same cartridge. Approve access, edit, then eject and return to A. Use **Export** and **Import** to move a `.tascart` file between the two environments. Data is unencrypted.
+
+To [move Calculator history](https://github.com/tasc-run/core/blob/main/docs/virtual-cartridges.md#take-calculator-history-to-another-device), install Calculator on both QEMU devices, select **Calculator history** before insertion and choose **Open Calculator → Enable saving**. The browser has both releases and saves automatically. Run `pnpm firmware:portable-db` against the frozen images to verify both directions.
 
 In QEMU, first run `pnpm firmware:test` and then `TASC_FROZEN=1 pnpm firmware:screen`. Use `pnpm firmware:portable` for the automated trace on disposable flash. Device A uses `.qemu/screen.bin`, B uses `.qemu/screen-b.bin` and the monitor stores the image in `.qemu/portable.tascart`. Eject before switching devices or Core in the monitor. To use an installed release, clear **Use cartridge apps** and keep **Portable agenda** selected. The [guide](https://github.com/tasc-run/core/blob/main/docs/virtual-cartridges.md) covers local installs, read-only access, attachments and backups.
 

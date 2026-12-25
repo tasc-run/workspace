@@ -4,7 +4,7 @@
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
-[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Organizer](#organizer-and-installable-apps-25-december-2026) · [Virtual cartridges](#virtual-cartridges-25-december-2026)
+[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Organizer](#organizer-and-installable-apps-25-december-2026) · [Virtual cartridges](#virtual-cartridges-25-december-2026) · [Portable SQLite history](#portable-sqlite-history-25-december-2026)
 
 ## Public release, 24 December 2026
 
@@ -509,7 +509,7 @@ After a runtime upgrade, both QEMU builds ran with read-only build mounts and di
 
 - Calendar, Clock and Tasks can run directly from reviewed packages without using installation slots. A local installation remains available after ejection. To use an installed app with a portable agenda, clear **Use cartridge apps** and keep **Portable agenda** selected. Eject before managing local packages in QEMU.
 - **Portable note** connects bundled Notes to one note of up to 512 UTF-8 bytes. The agenda has 32 shared records. Each insertion requires fresh approval for portable Organizer access. Read-only mode offers **Read** and blocks changes to portable records. Ejection restores local data and reminder delivery.
-- A `.tascart` file carries the packages, its note and agenda, and up to 32 attachments. Source switches select what to open. An export includes the entire cartridge. The encoded image is limited to 3 MiB and each attachment to 1.5 MiB. Photos, maps and consistent SQLite exports travel as files. There is no live mounting of private app databases, automatic merge or synchronization. Use synthetic data. Storage and exports are unencrypted.
+- A `.tascart` file carries the packages, its note and agenda, and up to 32 attachments. Source switches select what to open. An export includes the entire cartridge. The encoded image is limited to 3 MiB and each attachment to 1.5 MiB. Photos, maps and consistent SQLite exports travel as files. The first virtual release covered passive attachments. [Direct Calculator database access](#portable-sqlite-history-25-december-2026) followed separately. Automatic merge and synchronization remain open. Use synthetic data. Storage and exports are unencrypted.
 
 ### Local and public verification
 
@@ -526,6 +526,33 @@ After a runtime upgrade, both QEMU builds ran with read-only build mounts and di
 The workspace check passed 190 Core, 33 Web and 10 other repository tests, plus 12 compatibility vectors. The strict TypeScript check passed. The public sync covered 51 assets. [Web 1c26e02](https://github.com/tasc-run/web/commit/1c26e02c0d9c5abe12c2733e72d4c15bf475a380) passed the [production workflow](https://github.com/tasc-run/web/actions/runs/51794544823). All 73 live targets verified after deployment.
 
 QEMU remains local for interactive use. The T-Deck Pro, physical cartridge transport, power loss during physical removal and recovery on real hardware remain unverified under [Core #1](https://github.com/tasc-run/core/issues/1).
+
+## Portable SQLite history, 25 December 2026
+
+[Open the cartridge lab](https://sim.tasc.run/core/#cartridge-lab) · [Walkthrough](https://docs.tasc.run/#portable-sqlite) · [Decision 0011](https://github.com/tasc-run/specs/blob/main/decisions/0011-portable-sqlite.md) · [QEMU trace](https://github.com/tasc-run/core/blob/main/tools/emulator/portable-db.mjs)
+
+[Core 6cdf8b4](https://github.com/tasc-run/core/commit/6cdf8b4ee5a80976fb9c833b880ca0a02bf45b2d) added opt-in **Calculator history** to System Core and the local monitor. [Specs 484a0fd](https://github.com/tasc-run/specs/commit/484a0fdcb53276d24f3ce1a6ee9813f1b609b4e8) defines the database format. The [M3 roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md) distinguishes it from local storage and paged SQL3.
+
+The executable stays on each device. The guest uses its existing SDK row window and typed queries. Core opens the private SQLite image on insertion and writes a new generation when a change is saved. The browser uses the same SQLite encoder and decoder compiled to Wasm. QEMU requires **Enable saving** for each insertion. Ejection restores local history. The first database write promotes an image from `TASCART/1` to `TASCART/2`. Export a backup before using it with older readers.
+
+### Verification with two devices
+
+| Check | Result |
+| --- | --- |
+| Frozen firmware | `pnpm firmware:portable-db` passed Rust A → TinyGo B → Rust A and TinyGo A → Rust B → TinyGo A. Each run installed Calculator Rust v5 and Go v6 on separate flash images and seeded different local histories. A cold boot, blocked writes, fresh permissions, stale revision refusal and a Wasm edit all passed. Portable sessions left the internal flash images byte-identical. All six boot image, ELF and firmware hashes were unchanged. |
+| QEMU → public browser → QEMU | The local monitor saved 6 × 7 = 42 on A and 12 + 3 = 15 on B. In the public simulator, WebKit imported revision 3 and added 9 − 12 = −3 on A and 48 ÷ 6 = 8 on B. Both firmware Cores opened revision 5, read all four results in order and returned the exact same database and cartridge bytes. Independent SQLite checks confirmed integrity, schema version 2, four history rows and a counter of four. |
+| Browser isolation | WebKit at 320 and 393 px produced identical exports. The flow without screenshot capture reported zero console errors. Playwright’s separate WebKit screenshot operation triggered a blocked inline style, reproduced by a single capture. The site policy was left intact. Chrome restored the original 7 + 1 and 5 × 5 local histories after eject, prevented a second tab from taking the mount and kept read-only calculations out of the database. |
+| Limits | In a separate local QEMU run on each Core, twelve calculations left the newest ten rows after remount and a count of twelve. Clearing portable history left the local operation and device flash intact. |
+| Regression | Both Cores passed the previous portable Organizer transfer, 113 Organizer frames, 91 Calculator frames, SQLite migration, rollback, private data isolation, update and removal. Strict TypeScript passed. Workspace checks passed 199 Core, 33 Web and 10 other repository tests plus 12 compatibility vectors. |
+| Local update | The original monitor was idle on Home with no cartridge inserted. A private backup was kept. After the update, A’s settings, packages and database regions matched the backup. The terminal device and existing cartridge were unchanged. All example writes used isolated devices. |
+
+### Memory and deployment
+
+Both Cores returned the same samples. With the Rust Calculator package, local saving left 132,148 bytes free. Selecting only **Calculator history** left 126,924 bytes free after one calculation and again after twelve. The difference was 5,224 bytes. With the three Organizer packages, portable note, agenda and database all selected, the sample was 80,832 bytes free. The database occupied 3,072 bytes. SQLite reported a 19,368-byte peak and zero retained allocations in the portable sample. These are QEMU observations.
+
+[Web 9707652](https://github.com/tasc-run/web/commit/970765264fc37767d41e4129014fabb5bf2cf20d) passed [production CI](https://github.com/tasc-run/web/actions/runs/51800803433). The workspace synchronized 53 public assets and verified 75 live targets including the SQLite module. The 592,034-byte Wasm module loads on demand and uses 1 MiB of fixed linear memory.
+
+This release admits the two reviewed Calculator packages only. Contacts and Ledger stay local. Attachments remain passive. The app does not open arbitrary SQLite files or merge local and portable histories. Exported images are unencrypted. Physical media and T-Deck Pro measurements remain open under [Core #1](https://github.com/tasc-run/core/issues/1).
 
 ## Remaining checks
 

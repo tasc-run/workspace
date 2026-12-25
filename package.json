@@ -8,6 +8,7 @@
     "dev:stop": "docker compose --profile '*' down",
     "tasc": "../core/sdk/tasc",
     "firmware:portable": "sh tools/firmware.sh portable",
+    "firmware:portable-db": "sh tools/firmware.sh portable-db",
     "firmware:calendar": "sh tools/firmware.sh calendar",
     "firmware:contacts": "sh tools/firmware.sh contacts",
     "firmware:capacity": "sh tools/firmware.sh capacity",
