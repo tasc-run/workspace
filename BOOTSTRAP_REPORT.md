@@ -552,6 +552,8 @@ Both Cores returned the same samples. With the Rust Calculator package, local sa
 
 [Web 9707652](https://github.com/tasc-run/web/commit/970765264fc37767d41e4129014fabb5bf2cf20d) passed [production CI](https://github.com/tasc-run/web/actions/runs/51800803433). The workspace synchronized 53 public assets and verified 75 live targets including the SQLite module. The 592,034-byte Wasm module loads on demand and uses 1 MiB of fixed linear memory.
 
+The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51800473884) passed both transfer directions on the published commit. It reproduced the 80,832-byte free heap sample, 19,368-byte SQLite peak and 3,072-byte image on Rust and TinyGo. The [QEMU-only archive](https://github.com/tasc-run/core/actions/runs/51800473884/artifacts/17855422891) matched the published SHA-256 digest `f2f212370bde9664033f2080c5acd74724ba9d84118f5fe7374f56a925f97957`. All 21 entries passed ZIP validation. Both 4 MiB images contained the corresponding firmware at `0x10000` and erased settings and application storage. Both Calculator packages matched the tested releases byte for byte. No device databases or cartridges were included.
+
 This release admits the two reviewed Calculator packages only. Contacts and Ledger stay local. Attachments remain passive. The app does not open arbitrary SQLite files or merge local and portable histories. Exported images are unencrypted. Physical media and T-Deck Pro measurements remain open under [Core #1](https://github.com/tasc-run/core/issues/1).
 
 ## Remaining checks
