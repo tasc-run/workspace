@@ -4,7 +4,7 @@
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
-[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Organizer](#organizer-and-installable-apps-25-december-2026)
+[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Organizer](#organizer-and-installable-apps-25-december-2026) · [Virtual cartridges](#virtual-cartridges-25-december-2026)
 
 ## Public release, 24 December 2026
 
@@ -495,9 +495,35 @@ After a runtime upgrade, both QEMU builds ran with read-only build mounts and di
 - Workspace checks passed with 181 Core tests, 32 Web tests, ten additional repository tests and 12 compatibility vectors. The simulator and monitor entrypoints passed strict TypeScript checking. The public asset check matched 48 synchronized files.
 - The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51778308736) passed after the memory fix. GitHub Actions reproduced both 113-frame traces, the SQLite upgrade and the measurements above. The [QEMU artifact](https://github.com/tasc-run/core/actions/runs/51778308736/artifacts/17846897023) passed an archive integrity check. Each included base flash image contains its matching firmware. The three Organizer packages match the reviewed local files. The archive excludes monitor and terminal storage. Physical GNSS, power use, flash endurance, e-paper and hardware wake still require [Core #1](https://github.com/tasc-run/core/issues/1).
 
-### Portable data remains a proposal
+### Portable data at the Organizer release
 
-[Draft 0003](https://github.com/tasc-run/specs/blob/main/rfcs/0003-portable-cartridges.md) separates where a package runs from where each calendar, notebook, task list, photo library, map or database lives. It retains optional installation and covers portable, local and mixed data, permissions on a second device, removal, interruption and recovery. No cartridge execution, cross-device transfer or synchronization ships in this release.
+[Draft 0003](https://github.com/tasc-run/specs/blob/main/rfcs/0003-portable-cartridges.md) separates where a package runs from where each calendar, notebook, task list, photo library, map or database lives. It retains optional installation and covers portable, local and mixed data, permissions on a second device, removal, interruption and recovery. The first implementation followed in the [virtual cartridge release](#virtual-cartridges-25-december-2026).
+
+## Virtual cartridges, 25 December 2026
+
+[Open the cartridge lab](https://sim.tasc.run/core/#cartridge-lab) · [Walkthrough](https://docs.tasc.run/#virtual-cartridges) · [Local reproduction](docs/index.md#virtual-cartridges) · [Format and failure model](https://github.com/tasc-run/specs/blob/main/decisions/0010-virtual-cartridges.md)
+
+[Core e89b105](https://github.com/tasc-run/core/commit/e89b105899332195952392f22935c2b388ab7458) and [Specs 1aaade8](https://github.com/tasc-run/specs/commit/1aaade85886c027fde3f09c95e2339a5eb5f8df3) implement a first subset of [RFC 0003](https://github.com/tasc-run/specs/blob/main/rfcs/0003-portable-cartridges.md). Device A and Device B have independent storage. Each can boot Rust or TinyGo. The virtual cartridge travels separately.
+
+- Calendar, Clock and Tasks can run directly from reviewed packages without using installation slots. A local installation remains available after ejection. To use an installed app with a portable agenda, clear **Use cartridge apps** and keep **Portable agenda** selected. Eject before managing local packages in QEMU.
+- **Portable note** connects bundled Notes to one note of up to 512 UTF-8 bytes. The agenda has 32 shared records. Each insertion requires fresh approval for portable Organizer access. Read-only mode offers **Read** and blocks changes to portable records. Ejection restores local data and reminder delivery.
+- A `.tascart` file carries the packages, its note and agenda, and up to 32 attachments. Source switches select what to open. An export includes the entire cartridge. The encoded image is limited to 3 MiB and each attachment to 1.5 MiB. Photos, maps and consistent SQLite exports travel as files. There is no live mounting of private app databases, automatic merge or synchronization. Use synthetic data. Storage and exports are unencrypted.
+
+### Local and public verification
+
+| Check | Result |
+| --- | --- |
+| Frozen QEMU | `pnpm firmware:portable` passed Rust A → TinyGo B → Rust A and TinyGo A → Rust B → TinyGo A. Each run used two disposable 4 MiB flash images, direct launch, fresh grants, blocked writes, a browser Wasm edit, SQLite integrity checks and optional local installation. Both internal flash images matched byte for byte after portable-only sessions. All six local firmware, ELF and QEMU image digests held. |
+| Runtime | The sampled free heap with Clock open was 58,416 bytes on each Core. This is a point measurement. Local Rust and TinyGo firmware left 22% and 23% of the app partition free respectively. |
+| Regression | Both Cores matched 113 Organizer frames and 197 System UI frames each. App Manager passed all eight slots, a 65,536-byte guest, update and interruption recovery. Host tests covered malformed transfers, grant isolation, read-only media and recovery. Both Cores also passed Calculator, private SQLite migration and rollback, 2,048-row capacity and Contacts regression tests. |
+| Browser → QEMU → browser | A Chrome export at revision 5 reached the isolated local monitor. Four writes on Rust A, TinyGo B and Rust A produced revision 9 with the same cartridge ID and map bytes. WebKit on the public simulator read the returned note and task at 393 px and rejected edits in read-only mode. Mobile Chrome also ran at 320 px. |
+| Sample round trip | The local `Tasc-Esplora.tascart` fixture opened on Rust A and TinyGo B in QEMU. Both read one note, an appointment, an alarm, two tasks and three attachments without changing flash. On the public simulator, a task checked on A stayed checked on B. A note edited on B returned to A. Both devices showed their own local notes on eject. Chrome reported zero errors or warnings. |
+| Monitor controls | Using the same fixture in Chrome, **Done** on Rust A produced revision 1. TinyGo B showed the completed task. **Undo** on B produced revision 2. A showed the restored task. Every field except the revision matched the original cartridge. Both flash digests were unchanged. |
+| Existing devices | A private pre-upgrade backup was kept. After updating the local monitor, the original settings, package and database regions on A matched the backup. The separate terminal image was unchanged. No user flash or cartridge is part of the release. |
+
+The workspace check passed 190 Core, 33 Web and 10 other repository tests, plus 12 compatibility vectors. The strict TypeScript check passed. The public sync covered 51 assets. [Web 1c26e02](https://github.com/tasc-run/web/commit/1c26e02c0d9c5abe12c2733e72d4c15bf475a380) passed the [production workflow](https://github.com/tasc-run/web/actions/runs/51794544823). All 73 live targets verified after deployment.
+
+QEMU remains local for interactive use. The T-Deck Pro, physical cartridge transport, power loss during physical removal and recovery on real hardware remain unverified under [Core #1](https://github.com/tasc-run/core/issues/1).
 
 ## Remaining checks
 
