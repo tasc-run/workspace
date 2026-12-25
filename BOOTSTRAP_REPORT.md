@@ -1,6 +1,6 @@
 # Tasc M0 bootstrap report
 
-**December 23–25, 2026 · Europe/Rome**
+**December 23–26, 2026 · Europe/Rome**
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
@@ -637,6 +637,24 @@ The [organization profile](https://github.com/tasc-run) and existing [welcome di
 ### Hardware boundary
 
 The [board protocol](https://github.com/tasc-run/core/blob/main/docs/hardware/t-deck-pro.md) separates external companions from onboard components. Integrated radio and receiver drivers, display, keyboard, RF performance, physical delivery and recovery still require hardware. Find Me is experimental. It does not reach a monitored emergency service or confirm that anyone has read the message. Keep distress broadcasts disabled during bench testing.
+
+## Onboard receiver and radio bench, 26 December 2026
+
+[Core dd38c53](https://github.com/tasc-run/core/commit/dd38c53) separates native USB Serial/JTAG from the T-Deck Pro receiver pins. The board requests a fresh host challenge before accepting any key. A trusted cable and host are still required. QEMU keeps UART0. The [bench guide](https://github.com/tasc-run/core/tree/main/firmware/drivers/gnss/) and [blank record](https://github.com/tasc-run/core/blob/main/docs/hardware/run-template.md) cover each revision separately.
+
+- Trail reads an opt-in onboard receiver through the existing device interface. Paired GGA and RMC samples supply automatic time. Tests cover invalid dates, loss, staleness, clock rollover, sensor denial, reader failure and disconnect timeout.
+- The [companion bridge](https://github.com/tasc-run/core/tree/main/tools/board/mesh/) supports the onboard receiver or a separate wired GPS. An operator must enable and confirm a location broadcast. The final check consumes pending receiver data before authorizing a send. No real broadcast was attempted.
+- With a mounted test cartridge, the radio probe requests status and detaches from shared SPI. A plausible reply cannot confirm the radio model or RF performance. Standalone mesh messaging remains unimplemented.
+- [Location and safety](https://github.com/tasc-run/specs/blob/main/docs/location.md) separates local mesh sharing, Cospas-Sarsat and lost-device recovery. Tasc cannot contact emergency services. Apple Find My and Google Find Hub are design studies. No enrollment, certification, tracking or paid service was activated.
+
+### Local and public evidence
+
+- ESP-IDF compiled both physical PCB targets with each Core. Application binaries measured 1,010,384 bytes for Rust and 1,008,112 for TinyGo on each revision. USB is the sole configured application console. Four separate UART fixture builds passed protected enrollment, reboot, wrong-key rejection and nonblank storage refusal on disposable QEMU flash. The fixtures did not exercise USB, sensor drivers or physical media.
+- The host suites passed for both cores, including injected receiver and radio errors. Two protected QEMU instances passed the Field lab checks on frozen images. Both Trail revisions read simulated fixes, the clock and Rome offset matched the input, damaged samples cleared location and physical board commands were refused. Mesh and Find Me passed both virtual network paths.
+- Workspace checks passed with 338 Core, 36 Web, 20 Workspace and ten other repository tests, 12 cartridge vectors and 70 synchronized assets. Strict TypeScript checks passed for the board tools, simulator and monitor. Both local QEMU monitors restarted healthy.
+- Updated the [public profile](https://github.com/tasc-run), [welcome discussion](https://github.com/orgs/tasc-run/discussions/1), [roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md) and [Core #1](https://github.com/tasc-run/core/issues/1). The issue remains open pending physical tests. The GitHub integration returned 403 on the issue edit. The authenticated CLI applied the checked body change and verified the result.
+
+- [Web cd1998c](https://github.com/tasc-run/web/actions/runs/51865671875) deployed successfully. All 86 production comparisons passed. The [distress beacon](https://docs.tasc.run/#distress-beacons), [lost-device](https://docs.tasc.run/#lost-device) and [board bench](https://docs.tasc.run/#onboard-bench) sections were present in the live HTML.
 
 ## Remaining checks
 
