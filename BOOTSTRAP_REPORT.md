@@ -4,7 +4,7 @@
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
-[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Organizer](#organizer-and-installable-apps-25-december-2026) · [Virtual cartridges](#virtual-cartridges-25-december-2026) · [Portable SQLite history](#portable-sqlite-history-25-december-2026)
+[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026) · [Organizer](#organizer-and-installable-apps-25-december-2026) · [Virtual cartridges](#virtual-cartridges-25-december-2026) · [Portable SQLite history](#portable-sqlite-history-25-december-2026) · [Portable Contacts](#portable-contacts-25-december-2026)
 
 ## Public release, 24 December 2026
 
@@ -554,7 +554,31 @@ Both Cores returned the same samples. With the Rust Calculator package, local sa
 
 The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51800473884) passed both transfer directions on the published commit. It reproduced the 80,832-byte free heap sample, 19,368-byte SQLite peak and 3,072-byte image on Rust and TinyGo. The [QEMU-only archive](https://github.com/tasc-run/core/actions/runs/51800473884/artifacts/17855422891) matched the published SHA-256 digest `f2f212370bde9664033f2080c5acd74724ba9d84118f5fe7374f56a925f97957`. All 21 entries passed ZIP validation. Both 4 MiB images contained the corresponding firmware at `0x10000` and erased settings and application storage. Both Calculator packages matched the tested releases byte for byte. No device databases or cartridges were included.
 
-This release admits the two reviewed Calculator packages only. Contacts and Ledger stay local. Attachments remain passive. The app does not open arbitrary SQLite files or merge local and portable histories. Exported images are unencrypted. Physical media and T-Deck Pro measurements remain open under [Core #1](https://github.com/tasc-run/core/issues/1).
+At this stage only the two reviewed Calculator packages could use a portable database. The next section extends support to Contacts. Ledger stays local. Attachments remain passive. The app does not open arbitrary SQLite files or merge local and portable histories. Exported images are unencrypted. Physical media and T-Deck Pro measurements remain open under [Core #1](https://github.com/tasc-run/core/issues/1).
+
+## Portable Contacts, 25 December 2026
+
+[Two-device lab](https://sim.tasc.run/core/#cartridge-lab) · [Walkthrough](https://docs.tasc.run/#portable-contacts) · [Decision 0012](https://github.com/tasc-run/specs/blob/main/decisions/0012-portable-contacts.md) · [QEMU test](https://github.com/tasc-run/core/blob/main/tools/emulator/portable-contacts.mjs)
+
+[Core f22aeca](https://github.com/tasc-run/core/commit/f22aecaed31ba59d8bce4e6f2e1b95205e2af3d6) adds a paged SQLite owner alongside Calculator. Contacts runs on each device. The guest sees one 512-byte window at a time. Four windows of 16 slots map to one SQLite file on the selected cartridge. An empty slot remains available for reuse without shifting other records. The browser and firmware validate the schema, records and canonical image. This extends the earlier Calculator-only experiment.
+
+The first portable Contacts write upgrades the cartridge to `TASCART/3`. Back up the current export first. Older readers cannot open v3. A cartridge without Contacts still uses v1 or v2. Both databases can coexist. Each has a separate write grant in QEMU and a 16 KiB image limit. Local contacts and history are never merged into the portable databases.
+
+### Evidence on independent devices
+
+| Check | Result |
+| --- | --- |
+| Frozen firmware | `pnpm firmware:portable-contacts` passed Rust A → TinyGo B → Rust A and TinyGo A → Rust B → TinyGo A. The browser guest filled all 64 slots, then freed 17. A created a record there and rejected a 65th entry. B found it, edited 64 and removed 16. After a cold boot, A saw the changes, rejected writes in read-only mode and exported identical bytes. Separate local books and the flash hashes survived. |
+| Public browser and local monitor | Local Rust A created Ada Demo at 17 and TinyGo B edited 64. Chrome and WebKit at 393 px imported revision 3. Browser A removed 16, B reused it for Lina Demo, then A found 16, 17 and 64 in read-only mode. Both browsers exported byte-identical revision 5 cartridges. The isolated QEMU monitor reopened this export on both Cores and returned the same database. Its TinyGo screen also showed 16 and 64 through the monitor controls. |
+| SQLite | An independent reader verified all 64 positions, names and numbers, including leading zeroes, plus `PRAGMA integrity_check`. The demo file uses four 1,024-byte SQLite pages (4,096 bytes). File page count can vary independently of the SDK window count. |
+| Two databases | With all sources selected and both fields filled to 16 characters for every slot, Contacts occupied 5,120 bytes and Calculator 3,072. On both Cores, changes to one left the other intact. The grants remained independent across app switches and expired on ejection. The two flash files did not change during the portable sessions. |
+| Memory | Both Core orders produced the same samples. With the Rust Contacts guest after filling slot 17, free heap was 80,044 bytes. With the Go guest after editing 64 and deleting 16, free heap was 63,500 bytes. Both reported 19,320 bytes peak SQLite allocation and zero live SQLite allocation after the operation. These are QEMU samples from different steps. |
+| Regression | The Docker host suite, strict TypeScript checks, 207 Core tests, 33 Web tests, 12 compatibility vectors and 53 synchronized public assets passed. Separate frozen runs of `firmware:contacts`, `firmware:portable-db` and `firmware:portable` passed on both Cores. All six firmware digests matched before and after the runs. |
+| Local update | The original monitor was idle on Home with no cartridge inserted. A private backup was kept. After the update, settings, app and database partitions on A matched the backup byte for byte. The original cartridge and terminal flash retained their hashes. The public exchange used separate disposable devices. |
+
+[Specs 53696e0](https://github.com/tasc-run/specs/commit/53696e00cfc4c0756a3faf8a7280670b6ae3951d) updates the format and roadmap. [Web eb1d5ab](https://github.com/tasc-run/web/commit/eb1d5abc236217e18df01af814d697fb5a633997) passed the [production workflow](https://github.com/tasc-run/web/actions/runs/51808981319). The live verifier checked 75 targets.
+
+Only reviewed Contacts Rust v1 and Go v2 and Calculator Rust v5 and Go v6 can bind these databases. Ledger remains local. Names are trimmed printable ASCII. Phone numbers are digits with an optional leading plus sign. Both fields are limited to 16 bytes. Use synthetic data only. Storage is unencrypted. Physical cartridges, hardware removal and power-loss recovery still require validation.
 
 ## Remaining checks
 

@@ -43,6 +43,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
 | `pnpm firmware:pages` | Load Ledger on disposable flash with both frozen SQL3 builds. Verify 256 entries after restart, guest and Core changes. Set `TASC_DB_STRESS=1` for 100 extra edits per app and Core pairing. |
+| `pnpm firmware:portable-contacts` | Move a 64-slot Contacts database across four SQLite windows in both Core orders. Check edits, deletions, read-only media and unchanged local flash. |
 | `pnpm firmware:portable-db` | Verify private Calculator SQLite history on a virtual cartridge with independent device flash, read-only checks and a browser edit. |
 | `pnpm firmware:portable` | Verify [virtual cartridges](#virtual-cartridges) between independent devices with both frozen builds, a browser Wasm handoff and a SQLite attachment. |
 | `pnpm firmware:calendar` | Exercise [Organizer](#organizer) on both frozen firmware builds with disposable flash. Compare the simulator with local QEMU and check that system records survive a restart. |
@@ -79,6 +80,8 @@ Use `pnpm firmware:calendar` for the automated run. The [Organizer guide](https:
 ### Virtual cartridges
 
 Open [System Core](https://sim.tasc.run/core/#cartridge-lab) or the [local monitor](http://127.0.0.1:4178/). In **Virtual cartridge**, choose Device A, insert and save a sample note or task. Eject, select Device B and insert the same cartridge. Approve access, edit, then eject and return to A. Use **Export** and **Import** to move a `.tascart` file between the two environments. Data is unencrypted.
+
+To [move an address book](https://github.com/tasc-run/core/blob/main/docs/virtual-cartridges.md#take-contacts-to-another-device), install Contacts on A and B through App Manager, select **Contacts database** before insertion and choose **Open Contacts → Enable saving**. In the [browser lab](https://sim.tasc.run/core/#cartridge-lab) select **Contacts**. Eject before switching devices. Use invented records and keep a backup. The first Contacts database upgrades the export to `TASCART/3`, unreadable by older builds. Calculator can travel independently in the same file.
 
 To [move Calculator history](https://github.com/tasc-run/core/blob/main/docs/virtual-cartridges.md#take-calculator-history-to-another-device), install Calculator on both QEMU devices, select **Calculator history** before insertion and choose **Open Calculator → Enable saving**. The browser has both releases and saves automatically. Run `pnpm firmware:portable-db` against the frozen images to verify both directions.
 
