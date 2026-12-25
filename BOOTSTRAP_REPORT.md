@@ -4,7 +4,7 @@
 
 **Status — M0 remains open.** The website and contact address are live. All eight main branches are protected and licensing is published. A push to Web’s `main` branch passed the tests and published to Cloudflare automatically. The private webmail interface still needs a signed-in check. Physical board validation remains open in Core #1.
 
-[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026)
+[Try Calculator](https://ui.tasc.run/) · [Open System Core](https://sim.tasc.run/core/?app=calculator) · [SDK and verification](#calculator-and-the-app-sdk-24-december-2026) · [SQLite capacity](#sqlite-capacity-and-flash-writes-25-december-2026) · [Contacts](#contacts-25-december-2026)
 
 ## Public release, 24 December 2026
 
@@ -393,6 +393,44 @@ The counters cover writes and erases requested by the database driver. NVS, pack
 An early run was discarded because ESP-IDF rebuilt sources on restart. Frozen sessions now launch QEMU directly. The final Rust and TinyGo binaries were 738,880 B and 736,608 B. All six firmware, ELF and flash image hashes stayed unchanged for each comparison build. One concurrent Calculator run stopped before the UART acknowledgement. Its isolated rerun passed both Core suites, including history, clipboard, migration, rollback and cross-boot checks. The local monitor and simulator are healthy. The monitor’s `.pre-appblocks` backup matches the original image with owner-only permissions. Existing NVS, installed package and legacy database partitions remained byte-identical after the upgrade.
 
 `pnpm check` passed, including 146 Core tests and 12 compatibility vectors. The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51685985777) passed on both cores, including the 64-page update, restart, independent integrity check and removal. GitHub archived both builds in the QEMU-only artifact without writable device storage. [Web 70ac661](https://github.com/tasc-run/web/commit/70ac6611d903fa71ebad6c62b49f5a6b9e2d8869) passed 31 local tests and its [Cloudflare deployment](https://github.com/tasc-run/web/actions/runs/51686016338). All 61 public asset checks passed. Chrome at 1,280 px and WebKit at 393 and 320 px verified Ledger, Calculator and the UI catalog. The [published guide](https://docs.tasc.run/) describes both capacity limits. We also loaded the separate capacity packages into the public widget host in isolated Chrome and WebKit sessions. Both browsers preserved all 2,048 entries across reloads, a guest change and 32 edits. Public simulations use browser storage. QEMU remains local. The post-deployment `pnpm github:verify` check reported zero configuration differences and made no changes.
+
+## Contacts, 25 December 2026
+
+[Open Contacts](https://sim.tasc.run/core/?app=contacts) · [Guide](https://docs.tasc.run/#contacts) · [Rust, Go and TSX](https://github.com/tasc-run/core/tree/main/examples/contacts) · [Roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md)
+
+[Core 056d18d](https://github.com/tasc-run/core/commit/056d18d8cc2e81f49b6d34fea4f698b19dcf0068) and [Specs 9c6c1ab](https://github.com/tasc-run/specs/commit/9c6c1ab8cc7c378d6548308c3bdbe1a8fda69279) add an experimental address book on the existing SQL3 ABI. Rust v1 (5,918 B) and Go v2 (8,880 B) rebuilt byte for byte from the published sources. They share the same app ID, native TSX view and private schema. Each release works on both the reference Rust Core and experimental TinyGo Core.
+
+Use synthetic data only. The browser keeps an unencrypted local copy per origin. Local QEMU stores a separate, unencrypted SQLite file per installed app. Updating requires a new saving grant. Uninstalling clears that app’s database. SDK previews are volatile. This experiment covers neither account sync nor importing personal contacts.
+
+### Local verification
+
+- Run `pnpm firmware:contacts` with both SQL3 builds available. The default 17-record test crosses a page boundary. `TASC_DB_STRESS=1 pnpm firmware:contacts` fills all four pages. Both commands passed on both Cores with separate temporary devices. The six local firmware, ELF and initial flash files matched their pre-test hashes. The monitor’s existing flash was also unchanged when the local services were refreshed.
+- The full run rejected entry 65, searched by name and number, wrapped around the directory and cancelled a draft without changing the saved bytes. The Rust-to-Go update kept the records. The test edited both fields in slot 17, copied its number, rebooted, found the edit, cancelled a deletion, then confirmed it and reused the slot. The opposite Core reopened the same database without a write. Node ran SQLite integrity checks and compared the packed rows independently. Removal erased the private database area.
+- A separate local variation used 64 names and numbers of 16 bytes each. Both Cores passed the same checks, including finding the last entry by its full name with both releases. The table below reports the standard stress run.
+- An early build exceeded the interpreter budget during search. The guest now examines at most four candidates per search step. A separate input failure exposed the serial line limit. The monitor splits long field input into chunks of up to eight bytes. After a focus fix and a fresh disposable monitor session, Chrome passed rapid typing, update, editing, search, reboot and a Core switch in QEMU. The Rust and Go SDK previews both accepted and found a sample entry.
+
+### Memory and writes
+
+The [22 samples](docs/measurements/2026-12-25-contacts.csv) cover the full run in both directions. Each row represents a point in the current boot. Heap and task-stack minima include earlier operations in that boot. The counters cover database-driver activity only.
+
+| Measurement in local QEMU | Rust Core | TinyGo Core |
+| --- | ---: | ---: |
+| Guest window / packed payload | 512 / 2,048 B | 512 / 2,048 B |
+| SQLite file with 64 records | 5,120 B | 5,120 B |
+| SQLite allocator peak | 15,680 B | 15,680 B |
+| Free heap at record 64 | 159,828 B | 159,828 B |
+| Free heap after the Go update and edit | 143,284 B | 143,284 B |
+| Lowest free heap observed | 40,608 B | 40,608 B |
+| Lowest task stack remaining | 5,360 B | 5,360 B |
+| Programmed / erased during fill | 136,192 / 98,304 B | 136,192 / 98,304 B |
+
+Both runs recorded one zone rotation during filling. SQLite reported zero outstanding allocator bytes at every sample. These readings describe the tested emulated workload. Physical display, keyboard, timing, power loss and flash endurance still require the board.
+
+### Simulator and publishing
+
+[Web 6e64e4a](https://github.com/tasc-run/web/commit/6e64e4a6e5de50c8828e0e3e2c0790ecb87cb904) passed its [production workflow](https://github.com/tasc-run/web/actions/runs/51754575303). All 63 public targets matched the local build. Chrome at 1,280 px and WebKit at 393 and 320 px passed a 17-entry test including touch or keyboard input, filtering, guest and Core changes, editing, reload and deletion. The virtual keyboard accepted Shift, Alt, digits and Enter on both engines. A separate Chrome test filled 64 records with 16-byte fields, checked synthetic copy and paste events, rejected overflow and recovered the last entry after reload. Ledger and Calculator passed regression checks at all three widths.
+
+`pnpm check` passed, including 153 Core tests, 31 Web tests and 12 compatibility vectors. The changed TypeScript modules also passed the strict compiler check. The [firmware workflow](https://github.com/tasc-run/core/actions/runs/51754361315) builds both images in CI, then runs the 17-record Contacts test with those images frozen.
 
 ## Remaining checks
 

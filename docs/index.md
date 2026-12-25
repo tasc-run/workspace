@@ -43,6 +43,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm firmware:test` | Runs both host suites, tests each firmware in QEMU and checks four successive boots on shared test flash, including navigation, notes, screen output and deletion. |
 | `pnpm firmware:apps` | Run both bundled WebAssembly versions of Notes inside each ESP32-S3 firmware in QEMU, then check persistence on shared test flash. |
 | `pnpm firmware:pages` | Load Ledger on disposable flash with both frozen SQL3 builds. Verify 256 entries after restart, guest and Core changes. Set `TASC_DB_STRESS=1` for 100 extra edits per app and Core pairing. |
+| `pnpm firmware:contacts` | Exercise [Contacts](https://sim.tasc.run/core/?app=contacts) on disposable flash with both frozen SQL3 builds. Check 17 records, search, editing, copy, update, restart, deletion and reuse. `TASC_DB_STRESS=1` fills 64 slots and checks overflow. |
 | `pnpm firmware:capacity` | Fill 64 pages on each frozen build with `appblocks`. Check 2,048 entries, a Rust-to-Go update, 32 edits, rotation, restart and removal on disposable flash. |
 | `pnpm firmware:sqlite` | Inspect Calculator’s private SQLite rows after update and reboot. Test isolation, removal and migration and measure heap on both existing QEMU builds. Use `TASC_DB_STRESS=1 pnpm firmware:sqlite` to add 100 saves per guest and Core. |
 | `pnpm firmware:widgets` | Test Calculator on both existing QEMU builds with read-only images. Run `pnpm firmware:test` once first to prepare compatible images. |
