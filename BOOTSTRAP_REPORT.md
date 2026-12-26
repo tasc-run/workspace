@@ -718,6 +718,20 @@ The public test exercises a relay contract with trusted age and hop metadata. Si
 - Chrome checks at 320, 390 and 1280 pixels covered navigation from the home page, relay consent, expiry, unchanged 60-byte payload, duplicate suppression and reset. All five guides fit 390-pixel dark and 1280-pixel light layouts. Screenshots are in the local `output/playwright/domain-*` files.
 - This publication changes distribution and documentation. Physical LoRa transport, regional validation, pairing and safeguards against unwanted tracking remain open. No field interoperability, emergency service or public tracking network is claimed.
 
+## Contributors and first tasks, 26 December 2026
+
+The [contributors directory](https://tasc.run/contributors/) is live. The homepage, Explore, footer, Docs, [Community](https://community.tasc.run/) and [GitHub profile](https://github.com/tasc-run) link to it. Each project symbol opens its own guide. Each repository also links to `CONTRIBUTORS.md` from its README.
+
+- [Core](https://github.com/tasc-run/core/commit/39706cc), [Specs](https://github.com/tasc-run/specs/commit/47cdfc1), [Registry](https://github.com/tasc-run/registry/commit/e80dd22), [Link](https://github.com/tasc-run/link/commit/d67c540), [Gateway](https://github.com/tasc-run/gateway/commit/8b98701), [Find](https://github.com/tasc-run/find/commit/70ef68f), [Community](https://github.com/tasc-run/.github/commit/0acf80f), [Workspace](https://github.com/tasc-run/workspace/commit/34165aa) and [Web](https://github.com/tasc-run/web/commit/fa0ac6e) include public credits, a first exercise, an expected result and instructions for submitting work.
+- The [first tasks](https://tasc.run/contributors/#start) point to the existing [cartridge UX question](https://github.com/tasc-run/specs/issues/1), [stale sync reply](https://github.com/tasc-run/link/issues/1), [browser relay exercise](https://find.tasc.run/#relay) and [physical board baseline](https://github.com/tasc-run/core/issues/1). Only the last requires hardware. No new issues, invitations or external outreach were sent.
+- GitHub identified one public commit contributor, [@frnwtr](https://github.com/frnwtr), across the nine repositories. The [refresh command](tools/github/README.md#contributor-credits) excludes bots, anonymous records, emails and commit totals. The site reads a local snapshot. Run `pnpm github:contributors` before releases, review differences and use `--apply` to update local copies. The [recognition process](https://github.com/tasc-run/.github/blob/main/CONTRIBUTING.md#recognition) covers testing, translation, design and review outside commit history.
+
+### Verification
+
+- All 469 local tests passed, along with twelve cartridge vectors and the shared asset checks. Repeating the credits check reported no differences. Published GitHub verification reported zero writes and zero drift. Signed-out requests confirmed all nine rendered READMEs and guides, the GitHub contributor graphs, the organization profile link and the recognition guide.
+- [Find CI](https://github.com/tasc-run/find/actions/runs/51934251008) and the [Web deployment](https://github.com/tasc-run/web/actions/runs/51934272208) passed. The independent production check matched 105 files. Chrome followed the home link at 320, 390, 1024 and 1280 pixels. Directory checks at 320, 390, 768 and 1280 pixels covered the nine guides, in-page links, Explore, light and dark themes and horizontal overflow. Local screenshots are in `output/playwright/*contrib-live-*.png` and `output/playwright/tasks-live-*.png`.
+- The [Core workflow](https://github.com/tasc-run/core/actions/runs/51934248792) also runs on documentation pushes. Its simulator, font and Notes steps passed. The firmware and QEMU stages were pending at the publication check. The Core change touches only README.md and CONTRIBUTORS.md.
+
 ## Remaining checks
 
 The M0 tooling plan also remains open. Workspace currently uses pnpm and Node scripts. The proposed Nx project graph and repository-specific agent workflows have not been implemented or verified.
