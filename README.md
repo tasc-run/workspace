@@ -26,6 +26,8 @@ With Docker Compose and Core checked out alongside Workspace, run `pnpm dev` for
 
 Use `pnpm app:examples` to generate two local releases for [App Manager](docs/index.md#app-manager). Run `pnpm firmware:manager` to test installation, updates and removal on both cores without touching your saved device.
 
+[Try Tasc Link · Nearby](https://sim.tasc.run/core/?app=finder) with two virtual phones. Approve a request in Settings, ring the simulated T-Deck and test a separation alert. Use `pnpm firmware:finder` for the [local QEMU checks](docs/index.md#nearby-device-recovery) with both frozen firmware images.
+
 [Try Field lab](https://docs.tasc.run/#field-lab) to exchange messages and synthetic coordinates between two virtual devices. Run `pnpm firmware:field` for GPS and radio checks or `pnpm firmware:travel` for Pack and Units on frozen QEMU images. The [bench bridge](https://github.com/tasc-run/core/tree/main/tools/board/mesh/) supports an external GPS or the onboard receiver and requires a separate radio companion. The [USB, GPS and radio status checks](https://github.com/tasc-run/core/tree/main/firmware/drivers/gnss/) await hardware validation.
 
 ## Development

@@ -39,6 +39,7 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `pnpm dev` | Starts the [cartridge simulator](http://127.0.0.1:4177) and [WebAssembly Core](http://127.0.0.1:4177/core/). Essential and Focus share one note in cartridge mode. |
 | `TASC_BOARD=tdeck-pro-v11 pnpm firmware:board --core rust` | Compile the experimental USB console, microSD, [GNSS and radio status drivers](https://github.com/tasc-run/core/tree/main/firmware/drivers/gnss/) without flashing. Choose `tdeck-pro-v10` or `tdeck-pro-v11` and either Core. Read the [hardware protocol](https://github.com/tasc-run/core/blob/main/docs/hardware/t-deck-pro.md) and [serial development guide](https://github.com/tasc-run/core/tree/main/tools/board) before using a board. |
 | `pnpm firmware:travel` | Verify Pack and Units on both frozen images. Includes protected SQLite, clipboard, upgrades, capacity and frame comparisons. |
+| `pnpm firmware:finder` | Exercise [nearby device recovery](#nearby-device-recovery) on both frozen QEMU images and compare native frames with WebAssembly. |
 | `pnpm firmware:field` | Run [Field lab](https://github.com/tasc-run/core/blob/main/docs/field-lab.md) with two disposable QEMU profiles, GGA/RMC replay, clock and position checks, simulated Meshtastic and MeshCore messages. No radio is opened. |
 | `pnpm firmware:secure-screen` | Run the [protected monitor](http://127.0.0.1:4179/) on loopback. Keep the recovery codes outside the checkout. |
 | `pnpm firmware:secure` | Test protected profiles, app data and encrypted media on both frozen images. Includes a three-device guest transfer. |
@@ -132,6 +133,14 @@ In local QEMU open **App Manager → Timer · Rust v1**, inspect and confirm Ins
 ### Device and power
 
 Open **Settings → Device** in System Core or local QEMU. Use the five pages to distinguish ready, blocked, uninitialized and unsupported hardware. **Settings → Power** stores manual saver and sensor preferences across Core switches. QEMU reports unknown battery status and simulates sleep. In the browser Hardware lab, choose **Fix**, then **5%**. Automatic saving blocks GNSS until the charge recovers or charging starts. Enable **Partial preview** to inspect display updates or try virtual input with touch disabled.
+
+### Nearby device recovery
+
+Open [Find my device](https://sim.tasc.run/core/?app=finder) or choose **Settings → Find my device** in local QEMU. Choose **Pair**, then **Request** under **Tasc Link · Nearby**. Approve Phone 1 on the device. Scan, ring and stop. Try a scan with Phone 2 and expect a refusal. Move Phone 1 away and wait 30 seconds before trying **Safety check** on Phone 2. See [the full exercise](https://github.com/tasc-run/core/blob/main/docs/nearby.md).
+
+Build both images once with `pnpm firmware:test`. Run `pnpm firmware:finder` to check two disposable devices. For manual checks, run `TASC_FROZEN=1 pnpm firmware:screen` and use the panel or the [Link CLI](https://github.com/tasc-run/link/blob/main/docs/index.md#find-a-simulated-device). The CLI is restricted to the ordinary local monitor on port 4178. Use the panel for an unlocked protected device.
+
+The pairing exists only in memory. Guest and mounted-cartridge sessions cannot enroll a device. These tests use no Bluetooth, real locations or commercial finding networks. Physical pairing, audible output and power use still need hardware work.
 
 ### Shared controls
 
