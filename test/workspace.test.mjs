@@ -18,7 +18,7 @@ test('organization identity and repository metadata agree', () => {
   assert.equal(org.blog, 'https://tasc.run');
   assert.equal(org.email, 'hello@tasc.run');
   assert.deepEqual(org.pins, ['core', 'specs', 'registry', 'link', 'gateway', 'workspace']);
-  assert.deepEqual(repos.map(r => r.name).sort(), [...org.pins, 'web', '.github'].sort());
+  assert.deepEqual(repos.map(r => r.name).sort(), [...org.pins, 'web', '.github', 'find'].sort());
   assert.equal(org.discussions, '.github');
   assert.equal(new Set(repos.map(r => r.description)).size, repos.length);
   for (const repo of repos) {
@@ -82,6 +82,9 @@ test('community templates match and local document links resolve', { skip: !hasC
 
 test('checkout defaults to a read-only plan', () => {
   const plan = execFileSync(process.execPath, ['tools/checkout.mjs'], { cwd: root, encoding: 'utf8' });
-  assert.equal(plan.trim().split('\n').length, 7);
-  for (const line of plan.trim().split('\n')) assert.match(line, /^(Skip existing|Would clone): /);
+  const lines = plan.trim().split('\n');
+  const siblings = repos.filter(repo => repo.name !== 'workspace');
+  assert.equal(lines.length, siblings.length);
+  for (const line of lines) assert.match(line, /^(Skip existing|Would clone): /);
+  for (const repo of siblings) assert.ok(lines.some(line => line.endsWith('/' + repo.name)), repo.name);
 });

@@ -28,7 +28,7 @@ Use `pnpm app:examples` to generate two local releases for [App Manager](docs/in
 
 [Try Tasc Link · Nearby](https://sim.tasc.run/core/?app=finder) with two virtual phones. Approve a request in Settings, ring the simulated T-Deck and test a separation alert. Use `pnpm firmware:finder` for the [local QEMU checks](docs/index.md#nearby-device-recovery) with both frozen firmware images.
 
-[Try Tasc Find](https://tasc.run/find/) without Tasc OS or run the [network simulation](https://docs.tasc.run/#find-relay) with two virtual repeaters and a gateway. Run `pnpm firmware:find` to check the virtual route and `pnpm firmware:relay` to test serial forwarding on both Cores. See the [international setup and regional hardware guides](https://docs.tasc.run/find/guide/) before choosing a board. Radio transmission and solar power are pending hardware validation.
+[Try Tasc Find](https://find.tasc.run/) without Tasc OS or run the [network simulation](https://docs.tasc.run/#find-relay) with two virtual repeaters and a gateway. Run `pnpm firmware:find` to check the virtual route and `pnpm firmware:relay` to test serial forwarding on both Cores. See the [international setup and regional hardware guides](https://find.tasc.run/guide/) before choosing a board. Radio transmission and solar power are pending hardware validation.
 
 [Try Field lab](https://docs.tasc.run/#field-lab) to exchange messages and synthetic coordinates between two virtual devices. Run `pnpm firmware:field` for GPS and radio checks or `pnpm firmware:travel` for Pack and Units on frozen QEMU images. The [bench bridge](https://github.com/tasc-run/core/tree/main/tools/board/mesh/) supports an external GPS or the onboard receiver and requires a separate radio companion. The [USB, GPS and radio status checks](https://github.com/tasc-run/core/tree/main/firmware/drivers/gnss/) await hardware validation.
 
@@ -48,7 +48,7 @@ See the [development guide](docs/index.md) for examples and limitations.
 
 ## Across Tasc
 
-[Core](https://github.com/tasc-run/core) · [Specs](https://github.com/tasc-run/specs) · [Registry](https://github.com/tasc-run/registry) · [Link](https://github.com/tasc-run/link) · [Gateway](https://github.com/tasc-run/gateway) · [Web](https://github.com/tasc-run/web) · [Community](https://github.com/tasc-run/.github)
+[Core](https://github.com/tasc-run/core) · [Tasc Find](https://github.com/tasc-run/find) · [Specs](https://github.com/tasc-run/specs) · [Registry](https://github.com/tasc-run/registry) · [Link](https://github.com/tasc-run/link) · [Gateway](https://github.com/tasc-run/gateway) · [Web](https://github.com/tasc-run/web) · [Community](https://github.com/tasc-run/.github)
 
 [Security reporting](https://github.com/tasc-run/.github/blob/main/SECURITY.md) · [Governance](https://github.com/tasc-run/.github/blob/main/GOVERNANCE.md) · [RFCs](https://github.com/tasc-run/specs/tree/main/rfcs)
 

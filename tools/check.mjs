@@ -4,7 +4,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '../..');
-const repos = ['core', 'specs', 'registry', 'link', 'gateway', 'web'];
+const repos = ['core', 'specs', 'registry', 'link', 'gateway', 'find', 'web'];
 const json = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
 
 function run(repo, args, input) {

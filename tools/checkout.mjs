@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { lstatSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const siblings = ['core', 'specs', 'registry', 'link', 'gateway', 'web', '.github'];
+const siblings = ['core', 'specs', 'registry', 'link', 'gateway', 'web', '.github', 'find'];
 const args = process.argv.slice(2);
 if (args.length > 1 || (args.length === 1 && args[0] !== '--apply')) {
   console.error('Usage: node tools/checkout.mjs [--apply]');

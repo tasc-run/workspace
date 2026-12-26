@@ -4,12 +4,12 @@ Use Node.js 22.23.4 or newer, pnpm, GitHub CLI signed in to github.com as an act
 
 | Command | Scope |
 | --- | --- |
-| `pnpm github:main` | Verify the push allowlist and protection of `main` in all eight repositories. Append `--apply` to protect unprotected branches only. Conflicting rules stop the run. |
+| `pnpm github:main` | Verify the push allowlist and protection of `main` in all nine repositories. Append `--apply` to protect unprotected branches only. Conflicting rules stop the run. |
 | `pnpm github:doctor` | Read the organization, role, repository settings, topics, private reporting and labels. |
 | `pnpm github:bootstrap` | Preview the additive plan, including missing public repositories. Append `--apply` to execute. Populate sources through reviewed Git commits. |
 | `pnpm github:sync` | Preview missing metadata on existing repositories. Append `--apply` to fill empty values, enable private reporting and community Discussions, add topics and add labels. |
 | `pnpm github:assets` | Rebuild local generated files in Workspace, Web and the community profile from [the design system](../../design-system/README.md). Review all three diffs before publishing. |
-| `pnpm github:verify` | Compare repository homepages, published READMEs, docs and profile assets with local files. Check the badge, avatar, ordered pins, category names, welcome post and eight social previews. Verify canonical links and wordmarks on the main site, all eight project pages, both simulator modes, docs and lab, plus the old docs path and www redirect. A nonzero exit means missing data, drift or access failure. |
+| `pnpm github:verify` | Compare repository homepages, published READMEs, docs and profile assets with local files. Check the badge, avatar, ordered pins, category names, welcome post and nine social previews. Verify canonical links and wordmarks on the main site, all nine project pages, both simulator modes, docs and lab, plus the old docs path and www redirect. A nonzero exit means missing data, drift or access failure. |
 | `node tools/github/roadmap.mjs` | Check the curated issue set. Entries with published numbers are matched by exact URL. Use `--apply` only for reviewed new entries, record each returned number before another run. |
 
 The public email is only compared with the configured address. No command changes public email, DNS, a personal profile, project visibility, existing differing labels, nonempty descriptions or unrelated topics. All changes to existing values need review. The live checks target github.com and verify the numeric organization identity. Read the full console result after an interrupted run and reconcile any writes before retrying.

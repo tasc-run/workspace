@@ -41,7 +41,7 @@ const sources = [
   ['find/vectors.json', 'find/vectors.json'],
 ];
 for (const [file, target] of sources) {
-  const source = readFileSync(new URL('../../specs/' + file, import.meta.url));
+  const source = readFileSync(new URL('../../find/' + file, import.meta.url));
   const destination = new URL('../../web/src/' + target, import.meta.url);
   if (existsSync(destination) && readFileSync(destination).equals(source)) continue;
   if (check) throw Error('Outdated Tasc Find source ' + file + '. Run pnpm public:sync in Workspace.');
