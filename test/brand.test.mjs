@@ -20,13 +20,16 @@ test('letter contours never overlap and the stop matches the terminal',()=>{
   assert.match(stem,/332\.000 672\.000 L332\.000 562\.000/)
 })
 
-test('the eight subsystem identities have distinct graphics and one palette',()=>{
-  const names = ['core','specs','registry','link','gateway','workspace','web','community']
+test('the nine project identities have distinct graphics and one palette',()=>{
+  const names = ['core','specs','registry','link','gateway','workspace','web','community','find']
+  const ecosystem = load('design-system/ecosystem.svg')
+  assert.equal((ecosystem.match(/<text /g) ?? []).length, names.length)
+  assert.ok(ecosystem.includes('>Tasc Find</text>'))
   const graphics = new Set()
   for (const n of names) {
     const svg=load('design-system/identity/'+n+'.svg')
     for (const color of [colors.ink,colors.paper,colors.accent]) assert.ok(svg.includes(color))
     graphics.add(svg.replace(/<title>.*?<\/title>/,''))
   }
-  assert.equal(graphics.size,8)
+  assert.equal(graphics.size,names.length)
 })

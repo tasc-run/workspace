@@ -45,13 +45,13 @@ function fixture(initial = [], change = (_, value) => value) {
 
 test('preview never writes, apply skips the canary, verifies all targets and reruns cleanly', () => {
   const { run, puts } = fixture(['core']);
-  assert.equal(run(), 7);
+  assert.equal(run(), 8);
   assert.equal(puts.length, 0);
   assert.throws(() => run('--apply', '--force'), /Usage/);
   assert.equal(run('--apply'), 0);
   assert.equal(run(), 0);
   assert.equal(run('--apply'), 0);
-  assert.deepEqual(puts.map(item => item.name).sort(), ['.github', 'gateway', 'link', 'registry', 'specs', 'web', 'workspace']);
+  assert.deepEqual(puts.map(item => item.name).sort(), ['.github', 'find', 'gateway', 'link', 'registry', 'specs', 'web', 'workspace']);
   for (const { body } of puts) assert.deepEqual(body, {
     required_status_checks: null, enforce_admins: true, required_pull_request_reviews: null,
     restrictions: { users: ['frnwtr'], teams: [], apps: [] }, allow_force_pushes: false, allow_deletions: false,
@@ -93,8 +93,8 @@ test('existing settings are never replaced, even on the last repository', () => 
     ...[{ users: [] }, { users: [{ login: 'frnwtr' }, { login: 'another' }] },
       { teams: [{}] }, { apps: [{}] }].map(extra => ({ restrictions: { ...protection.restrictions, ...extra } })),
   ]) {
-    const { run, puts } = fixture(['.github'], (path, value) =>
-      path === 'repos/tasc-run/.github/branches/main/protection' ? { ...value, ...override } : value);
+    const { run, puts } = fixture(['find'], (path, value) =>
+      path === 'repos/tasc-run/find/branches/main/protection' ? { ...value, ...override } : value);
     assert.throws(() => run('--apply'), /inconsistent/);
     assert.equal(puts.length, 0);
   }

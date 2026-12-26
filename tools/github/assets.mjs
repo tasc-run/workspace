@@ -73,7 +73,13 @@ function motif(index,fg,bg) {
     (x,y) => Math.abs(x)+Math.abs(y)===4 || x*y===0,
     (x,y) => (x+y+9)%4<2,
     (x,y) => x*x+y*y<18 && (Math.abs(y)===2 || Math.abs(x)===2 || x*y===0),
-    (x,y) => Math.abs(x)+Math.abs(y)===4 || Math.abs(x)+Math.abs(y)===3
+    (x,y) => Math.abs(x)+Math.abs(y)===4 || Math.abs(x)+Math.abs(y)===3,
+    // A relay mast with two radio waves on each side.
+    (x,y) => {
+      const col = Math.abs(x), row = Math.abs(y)
+      return (row <= 3 && col === (row < 2 ? 4 : 3)) ||
+        (row <= 1 && col === 2) || (y >= 0 && col === Math.max(0,y-2))
+    }
   ]
   let body=''
   for (let y=-4;y<=4;y++) for(let x=-4;x<=4;x++) {
@@ -93,10 +99,10 @@ const subsystem = i => {
   const fg = i%2 ? ink : paper
   return block(0,0,512,512,bg)+group(54,54,1,motif(i,fg,'#838783'))
 }
-profile('ecosystem',720,416,'The eight Tasc subsystem marks',
-  block(0,0,720,416,paper)+repos.map((repo,i) => {
-    const x=(i%2)*360,y=Math.floor(i/2)*104
-    return block(x,y,360,104,i%2 ? paper : ink)+group(x+9,y+8,88/512,subsystem(i))+
+profile('ecosystem',960,312,'The nine Tasc project marks',
+  block(0,0,960,312,paper)+repos.map((repo,i) => {
+    const x=(i%3)*320,y=Math.floor(i/3)*104
+    return block(x,y,320,104,i%2 ? paper : ink)+group(x+9,y+8,88/512,subsystem(i))+
       text(x+112,y+63,32,repo.title,i%2 ? ink : paper,700)
   }).join(''))
 const stack = [
@@ -137,7 +143,7 @@ for (const [i,r] of repos.entries()) {
   const [fg,bg] = i%2 ? [ink,paper] : [paper,ink]
   const panel = svg(width,height,'Tasc / '+r.title,block(0,0,width,height,bg)+
     group(94,90,0.68,word(fg))+group(774,118,1,motif(i,fg,'#838783'))+
-    block(94,458,568,2,'#848780')+block(94,458,71*(i+1),4,accent))
+    block(94,458,568,2,'#848780')+block(94,458,Math.min(568,71*(i+1)),4,accent))
   const img = execFileSync('magick',['-background',bg,'-density','192','svg:-','-resize',width+'x'+height+'!',
     '-density','72','-font',face,'-fill',fg,'-pointsize',r.title.length>7?'100':'120',
     '-annotate','+90+377',r.title,'-pointsize','36','-annotate','+94+529',r.tag,

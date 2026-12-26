@@ -63,6 +63,6 @@ The [light sample](terminal/light.png) shows a saved note. The [dark sample](ter
 
 ## Subsystems
 
-Use the eight [square SVGs](identity/) alongside their names. The same 9 × 9 grid and orange registration point connect the designs. Core uses a perimeter, Specs uses a document, Registry uses a set of packages, Link uses two diagonals, Gateway uses a compass, Workspace uses parallel stripes, Web uses a globe and Community uses a diamond. Preserve the supplied backgrounds on both light and dark surfaces. The palette uses slate `#303638`, paper `#f7f6ef` and signal orange `#ff5626`. The main organization mark remains monochrome.
+Use the nine [square SVGs](identity/) alongside their names. The same 9 × 9 grid and orange registration point connect the designs. Core uses a perimeter, Specs uses a document, Registry uses a set of packages, Link uses two diagonals, Gateway uses a compass, Workspace uses parallel stripes, Web uses a globe, Community uses a diamond and Tasc Find uses a relay mast with radio waves. Preserve the supplied backgrounds on both light and dark surfaces. The palette uses slate `#303638`, paper `#f7f6ef` and signal orange `#ff5626`. The main organization mark remains monochrome.
 
 The website uses transparent versions of the subsystem symbols without the background dots. Their foreground follows the page color scheme, including manual overrides. The fixed backgrounds in the social PNGs keep the original light/dark pairings on sites that can display only one share image.

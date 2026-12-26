@@ -43,7 +43,7 @@ for (let page = 1; ; page++) {
 }
 for (const target of repos) {
   const {name,description,topics,homepage} = target
-  if (!/^(core|specs|registry|link|gateway|web|workspace|\.github)$/.test(name)) throw Error('Unexpected repository')
+  if (!/^(core|specs|registry|link|gateway|find|web|workspace|\.github)$/.test(name)) throw Error('Unexpected repository')
   if (homepage !== 'https://' + (name === '.github' ? 'community' : name) + '.tasc.run/') throw Error('Unexpected homepage for ' + name)
   const path = 'repos/' + owner + '/' + name
   let repo = existing.get(name)

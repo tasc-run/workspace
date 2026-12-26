@@ -33,7 +33,7 @@ function github(path, method = 'GET', body) {
 
 function checkOwner(api) {
   if (org.login !== 'tasc-run' || org.id !== 372914986 || !equal(authorized, ['frnwtr']) ||
-      !equal([...names].sort(), ['.github', 'core', 'gateway', 'link', 'registry', 'specs', 'web', 'workspace'])) {
+      !equal([...names].sort(), ['.github', 'core', 'find', 'gateway', 'link', 'registry', 'specs', 'web', 'workspace'])) {
     throw Error('Unexpected organization, accounts or repository list');
   }
   const viewer = api('user');
