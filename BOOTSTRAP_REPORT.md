@@ -677,6 +677,29 @@ Discovery starts off. Approval is local, Reject has initial focus and the reques
 
 The two phone slots are synthetic inputs. They provide no authenticated identity, real Bluetooth presence or anti-tracking guarantee. Device ownership, protected keys, physical ringing, power measurements and real-world safety tests remain open. No Apple Find My or Google Find Hub integration or enrollment was attempted. [Find Me](https://docs.tasc.run/#find-me) remains a separate mesh experiment. [Core #1](https://github.com/tasc-run/core/issues/1) remains open.
 
+## Tasc Find protocol and relay guides, 26 December 2026
+
+[Tasc Find](https://tasc.run/find/) has its own page, a link in the opening section of [tasc.run](https://tasc.run/), an illustrated home section and an entry in Explore. The [standalone kit](https://github.com/tasc-run/specs/tree/7d606c4/find) in Specs contains an Apache-2.0 TypeScript relay, public synthetic JSON vectors, tests and instructions for independent implementations. The browser runs the same relay locally. It needs no Tasc OS, account, Docker, real location or radio.
+
+The [international setup guide](https://docs.tasc.run/find/guide/) separates the serial exercise and forwarding model from the hardware and regulator references for [Europe](https://docs.tasc.run/find/europe/), the [Americas](https://docs.tasc.run/find/americas/) and [Asia and Oceania](https://docs.tasc.run/find/asia-pacific/). The [Italian edition](https://docs.tasc.run/find/it/) uses Italy as its worked example. These guides distinguish bench radios, a solar forwarding node, a witness, a powered gateway and proposed future tags. The nine country entries and EU overview are starting points for local verification.
+
+### Implementation
+
+- [Core f0d61a2](https://github.com/tasc-run/core/commit/f0d61a2) adds opt-in routing to Rust and TinyGo, the simulator and the separate [Tasc Node serial fixture](https://github.com/tasc-run/core/tree/main/firmware/relay). [Link 26e6116](https://github.com/tasc-run/link/commit/26e6116) seals one-use synthetic device and witness reports. [Gateway 71b2f37](https://github.com/tasc-run/gateway/commit/71b2f37) queues up to eight encrypted packets. [Workspace 825cc47](https://github.com/tasc-run/workspace/commit/825cc47) checks that the web copies of all five guides, relay and vectors match Specs.
+- Updated the [protocol](https://github.com/tasc-run/specs/blob/main/docs/find-network.md), [roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md), [organization profile](https://github.com/tasc-run/.github/commit/1c77c00), [existing welcome discussion](https://github.com/orgs/tasc-run/discussions/1) and repository descriptions for Link and Gateway. GitHub verification checked eight repositories with zero writes and zero drift, plus the domain badge, avatar, eight previews, pins, discussion categories and public sites.
+
+### Verification
+
+- All 455 Node tests passed across Workspace, Core, Specs, Registry, Link, Gateway and Web. The shared UI checks, 75 public simulator and Registry files, seven Find sources and twelve cartridge vectors passed. A fresh standalone clone of Specs passed all seven relay tests without a package install.
+- Both WebAssembly policies matched 102,400 input combinations. Local QEMU matched 32 Finder frames per Core. With `pnpm firmware:find`, each Core used five devices, two repeaters and a gateway with independent profiles. The host supplied the topology, fixtures, clock, encryption and queue. Consent, delayed delivery, disconnection, replay, expiry and unchanged frozen images passed.
+- `pnpm firmware:relay` passed two-hop serial forwarding of sealed 60-byte and 125-byte packets, duplicate suppression, capacity, cold boots and flash integrity on Rust and TinyGo. The application images measured 149,248 and 149,344 bytes respectively. A separate replay of the public kit matched 64 serial replies on each QEMU build. Three steps that require advancing local uptime by 900 seconds ran only on the TypeScript clock. [Full Core CI](https://github.com/tasc-run/core/actions/runs/51924792295) passed.
+- [Web ded94f1](https://github.com/tasc-run/web/actions/runs/51927745510) passed deployment and 97 production file comparisons. Browser checks at 320, 390 and 1280 pixels covered the homepage, Explore, the relay off state, enabling, expired and duplicate packets, byte-for-byte forwarding and reset. The five published guides passed desktop light and mobile dark checks. The mobile path from the opening link through the international guide, Italy and the Italian edition reached the simulator.
+- On the public simulator, desktop Rust and mobile TinyGo each reported the disabled hop, then delivered through R1 and R2. A queued witness report arrived after five simulated minutes, expired at fifteen and could not cross a broken radio path.
+
+### Limits
+
+The public test exercises a relay contract with trusted age and hop metadata. Simulated positions and one-use tickets do not establish physical proximity or prevent unwanted tracking. No board, radio link, range, antenna, battery or solar installation was tested. Do not flash QEMU builds to physical hardware. Radio framing, admission, independent review, regional validation, anti-tracking safeguards and any Meshtastic or MeshCore adapters remain open. No Apple or Google network, real emergency response, public tracking server or automatic field forwarding is enabled.
+
 ## Remaining checks
 
 The M0 tooling plan also remains open. Workspace currently uses pnpm and Node scripts. The proposed Nx project graph and repository-specific agent workflows have not been implemented or verified.
