@@ -40,6 +40,8 @@ Start Docker Desktop on macOS, or Docker Engine with Compose on Linux. Use a rec
 | `TASC_BOARD=tdeck-pro-v11 pnpm firmware:board --core rust` | Compile the experimental USB console, microSD, [GNSS and radio status drivers](https://github.com/tasc-run/core/tree/main/firmware/drivers/gnss/) without flashing. Choose `tdeck-pro-v10` or `tdeck-pro-v11` and either Core. Read the [hardware protocol](https://github.com/tasc-run/core/blob/main/docs/hardware/t-deck-pro.md) and [serial development guide](https://github.com/tasc-run/core/tree/main/tools/board) before using a board. |
 | `pnpm firmware:travel` | Verify Pack and Units on both frozen images. Includes protected SQLite, clipboard, upgrades, capacity and frame comparisons. |
 | `pnpm firmware:finder` | Exercise [nearby device recovery](#nearby-device-recovery) on both frozen QEMU images and compare native frames with WebAssembly. |
+| `pnpm firmware:find` | Run the [eight-node simulation](#tasc-find-repeaters) on each frozen QEMU build. |
+| `pnpm firmware:relay` | Build and test the standalone Tasc Node serial fixture with Rust and TinyGo in QEMU. |
 | `pnpm firmware:field` | Run [Field lab](https://github.com/tasc-run/core/blob/main/docs/field-lab.md) with two disposable QEMU profiles, GGA/RMC replay, clock and position checks, simulated Meshtastic and MeshCore messages. No radio is opened. |
 | `pnpm firmware:secure-screen` | Run the [protected monitor](http://127.0.0.1:4179/) on loopback. Keep the recovery codes outside the checkout. |
 | `pnpm firmware:secure` | Test protected profiles, app data and encrypted media on both frozen images. Includes a three-device guest transfer. |
@@ -141,6 +143,16 @@ Open [Find my device](https://sim.tasc.run/core/?app=finder) or choose **Setting
 Build both images once with `pnpm firmware:test`. Run `pnpm firmware:finder` to check two disposable devices. For manual checks, run `TASC_FROZEN=1 pnpm firmware:screen` and use the panel or the [Link CLI](https://github.com/tasc-run/link/blob/main/docs/index.md#find-a-simulated-device). The CLI is restricted to the ordinary local monitor on port 4178. Use the panel for an unlocked protected device.
 
 The pairing exists only in memory. Guest and mounted-cartridge sessions cannot enroll a device. These tests use no Bluetooth, real locations or commercial finding networks. Physical pairing, audible output and power use still need hardware work.
+
+### Tasc Find repeaters
+
+[Try the browser route](https://docs.tasc.run/#find-relay). After approving the phone, choose **Enable LoRa** on the simulated device. Send a test signal with both repeaters off. Enable R1, retry, enable R2 and retry again. Check delivery with a device fix, compare a witness report and try a gateway outage.
+
+After `pnpm firmware:test`, run `pnpm firmware:find`. Five virtual devices, two repeaters and one gateway each have their own QEMU profile. The host supplies sample locations, topology, time, encrypted packets and the temporary queue. The test verifies both frozen images remain unchanged.
+
+Run `pnpm firmware:relay` to build the separate [Tasc Node serial bench](https://github.com/tasc-run/core/tree/main/firmware/relay#uart-exercise). Each console starts off. Use `enable R1` on the first instance and `enable R2` on the second. Use `disable` to stop forwarding. These are QEMU tests only. Never flash the emulator images onto a radio board.
+
+[Experimental protocol](https://github.com/tasc-run/specs/blob/main/docs/find-network.md) · [Guida italiana all’acquisto e all’attivazione](https://github.com/tasc-run/specs/blob/main/docs/find-relay.it.md)
 
 ### Shared controls
 

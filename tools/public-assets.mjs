@@ -21,11 +21,24 @@ function publish(path, bytes) {
   writeFileSync(file, bytes);
 }
 
+// The browser and the offline QEMU harness use the exact Link and Gateway
+// modules. Never silently publish copies that have drifted from their repos.
+for (const repo of ['link', 'gateway']) {
+  const name = 'find-' + repo + '.ts';
+  const upstream = readFileSync(new URL('../../' + repo + '/src/find.ts', import.meta.url));
+  const destination = new URL('../../core/simulator/' + name, import.meta.url);
+  if (!existsSync(destination) || !readFileSync(destination).equals(upstream)) {
+    if (check) throw Error('Stale ' + name + '. Review changes and run pnpm public:sync.');
+    writeFileSync(destination, upstream);
+  }
+}
+
 const assets = simulatorAssets();
 for (const [path, [type, source]] of assets) {
   let data = source;
   if (type === 'text/javascript') {
-    data = '// SPDX-License-Identifier: MPL-2.0\n' + source.replace(/^\/\/ SPDX-License-Identifier: MPL-2.0\n/, '')
+    const license = ['/find-link.ts', '/find-gateway.ts'].includes(path) ? '' : '// SPDX-License-Identifier: MPL-2.0\n';
+    data = license + source.replace(/^\/\/ SPDX-License-Identifier: MPL-2.0\n/, '')
       .replace(/\.ts'/g, ".js'").replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '\n')
       // Avoid loading a cached Core with an older ABI during a deployment.
       .replace(/'([.][^']*?\.(?:wasm|tasc))'/g, (_, url) => {

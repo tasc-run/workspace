@@ -8,6 +8,8 @@
     "dev:stop": "docker compose --profile '*' down",
     "tasc": "../core/sdk/tasc",
     "firmware:portable": "sh tools/firmware.sh portable",
+    "firmware:relay": "sh tools/firmware.sh relay",
+    "firmware:find": "sh tools/firmware.sh find-network",
     "firmware:finder": "sh tools/firmware.sh finder",
     "firmware:field": "sh tools/firmware.sh field",
     "firmware:travel": "sh tools/firmware.sh travel",
