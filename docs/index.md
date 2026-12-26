@@ -152,7 +152,9 @@ After `pnpm firmware:test`, run `pnpm firmware:find`. Five virtual devices, two 
 
 Run `pnpm firmware:relay` to build the separate [Tasc Node serial bench](https://github.com/tasc-run/core/tree/main/firmware/relay#uart-exercise). Each console starts off. Use `enable R1` on the first instance and `enable R2` on the second. Use `disable` to stop forwarding. These are QEMU tests only. Never flash the emulator images onto a radio board.
 
-[Experimental protocol](https://github.com/tasc-run/specs/blob/main/docs/find-network.md) · [Guida italiana all’acquisto e all’attivazione](https://github.com/tasc-run/specs/blob/main/docs/find-relay.it.md)
+[Experimental protocol](https://github.com/tasc-run/specs/blob/main/docs/find-network.md) · [International guide](https://docs.tasc.run/find/) · [Europe](https://docs.tasc.run/find/europe/) · [Americas](https://docs.tasc.run/find/americas/) · [Asia and Oceania](https://docs.tasc.run/find/asia-pacific/) · [Italiano](https://docs.tasc.run/find/it/)
+
+Edit the repeater guides in Specs under `docs/find-relay*`. Run `pnpm public:sync` to refresh the Markdown in Web and `pnpm check` to detect drift before publishing both repositories.
 
 ### Shared controls
 

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { simulatorAssets } from '../../core/simulator/server.ts';
+import { findGuides } from '../../web/src/data/find-guides.ts';
 import { catalog } from '../../registry/tools/catalog.mjs';
 
 const check = process.argv[2] === '--check';
@@ -32,6 +33,18 @@ for (const repo of ['link', 'gateway']) {
     writeFileSync(destination, upstream);
   }
 }
+
+// Build the static guide from the same reviewed Markdown that readers see in Specs.
+const guideDir = new URL('../../web/src/guides/find/', import.meta.url);
+for (const { id, file } of findGuides) {
+  const source = readFileSync(new URL('../../specs/docs/' + file, import.meta.url));
+  const destination = new URL(id + '.md', guideDir);
+  if (existsSync(destination) && readFileSync(destination).equals(source)) continue;
+  if (check) throw Error('Outdated guide ' + file + '. Run pnpm public:sync in Workspace.');
+  mkdirSync(guideDir, { recursive: true });
+  writeFileSync(destination, source);
+}
+console.log((check ? 'Verified ' : 'Synced ') + findGuides.length + ' Tasc Find guides.');
 
 const assets = simulatorAssets();
 for (const [path, [type, source]] of assets) {
