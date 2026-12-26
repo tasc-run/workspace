@@ -34,17 +34,21 @@ for (const repo of ['link', 'gateway']) {
   }
 }
 
-// Build the static guide from the same reviewed Markdown that readers see in Specs.
-const guideDir = new URL('../../web/src/guides/find/', import.meta.url);
-for (const { id, file } of findGuides) {
-  const source = readFileSync(new URL('../../specs/docs/' + file, import.meta.url));
-  const destination = new URL(id + '.md', guideDir);
+// Keep the protocol demo and its guides byte-identical to the reviewed sources.
+const sources = [
+  ...findGuides.map(({ id, file }) => ['docs/' + file, 'guides/find/' + id + '.md']),
+  ['find/relay.ts', 'find/relay.ts'],
+  ['find/vectors.json', 'find/vectors.json'],
+];
+for (const [file, target] of sources) {
+  const source = readFileSync(new URL('../../specs/' + file, import.meta.url));
+  const destination = new URL('../../web/src/' + target, import.meta.url);
   if (existsSync(destination) && readFileSync(destination).equals(source)) continue;
-  if (check) throw Error('Outdated guide ' + file + '. Run pnpm public:sync in Workspace.');
-  mkdirSync(guideDir, { recursive: true });
+  if (check) throw Error('Outdated Tasc Find source ' + file + '. Run pnpm public:sync in Workspace.');
+  mkdirSync(new URL('./', destination), { recursive: true });
   writeFileSync(destination, source);
 }
-console.log((check ? 'Verified ' : 'Synced ') + findGuides.length + ' Tasc Find guides.');
+console.log((check ? 'Verified ' : 'Synced ') + sources.length + ' Tasc Find sources.');
 
 const assets = simulatorAssets();
 for (const [path, [type, source]] of assets) {
