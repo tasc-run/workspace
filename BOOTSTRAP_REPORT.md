@@ -700,6 +700,24 @@ The [international setup guide](https://docs.tasc.run/find/guide/) separates the
 
 The public test exercises a relay contract with trusted age and hop metadata. Simulated positions and one-use tickets do not establish physical proximity or prevent unwanted tracking. No board, radio link, range, antenna, battery or solar installation was tested. Do not flash QEMU builds to physical hardware. Radio framing, admission, independent review, regional validation, anti-tracking safeguards and any Meshtastic or MeshCore adapters remain open. No Apple or Google network, real emergency response, public tracking server or automatic field forwarding is enabled.
 
+## Standalone Tasc Find, 26 December 2026
+
+[Tasc Find](https://find.tasc.run/) now has a [public repository](https://github.com/tasc-run/find) and a [browser relay test](https://find.tasc.run/#relay). An independent implementer can clone the kit and run the seven tests without Tasc OS, an account, a package install or a radio.
+
+### Publication and compatibility
+
+- [Find 1376087](https://github.com/tasc-run/find/commit/1376087) is the source for the protocol, reference relay, JSON fixtures and guides. It records provenance from Specs, Apache-2.0 for code, CC BY 4.0 for documentation and JSON vectors, and the separate brand policy. [Specs acf51d9](https://github.com/tasc-run/specs/commit/acf51d9) retains a frozen compatibility copy of the kit and links existing documentation paths and 31 section anchors to Find. The shared roadmap remains in Specs.
+- Workspace [cd58bef](https://github.com/tasc-run/workspace/commit/cd58bef) and [804363f](https://github.com/tasc-run/workspace/commit/804363f) add the ninth checkout, GitHub configuration, project symbol, social card and source comparisons. Run `pnpm public:sync` in Workspace to refresh Web from Find. The site still deploys from tested Web commits on `main`.
+- Configured the repository description, homepage, six topics, 16 shared labels, private vulnerability reporting and 1280 × 640 social preview. GitHub restricts pushes to `main` to `frnwtr`, enforces protection for administrators and disables force pushes and deletion. Updated the [organization profile](https://github.com/tasc-run/.github/commit/78a35d5) and four links in the [welcome discussion](https://github.com/orgs/tasc-run/discussions/1). The six pinned repositories retain their order.
+- Attached only `find.tasc.run` to the existing Cloudflare `tasc-web` Worker and extended the public subdomain rewrite. The [international guide](https://find.tasc.run/guide/) links to [Europe](https://find.tasc.run/europe/), the [Americas](https://find.tasc.run/americas/), [Asia and Oceania](https://find.tasc.run/asia-pacific/) and [Italian](https://find.tasc.run/it/). The [original project page](https://tasc.run/find/), the [Docs entry point](https://docs.tasc.run/find/) and the five old guide URLs still serve the pages directly. Canonical links point to the new host.
+
+### Verification and limitations
+
+- [Find CI](https://github.com/tasc-run/find/actions/runs/51928868487) passed. Fresh public clones of Find and Specs each passed seven relay tests with matching reference bytes. Workspace tests and checks passed with 463 tests across eight suites, twelve cartridge vectors, seven Find sources and 75 public simulator and Registry files. GitHub verification reported zero writes and zero drift across nine repositories, including all nine preview images.
+- [Web e3d2664](https://github.com/tasc-run/web/actions/runs/51929166162) passed tests, Cloudflare deployment and production checks. A second check compared 104 live files with the build. Node received HTTP 200 and the expected canonical link for all 13 new and legacy Find URLs. The default Python `urllib` client received Cloudflare 1010 (HTTP 403) on Find, the main site and Docs. Browser and Node checks succeeded. No site security settings were changed.
+- Chrome checks at 320, 390 and 1280 pixels covered navigation from the home page, relay consent, expiry, unchanged 60-byte payload, duplicate suppression and reset. All five guides fit 390-pixel dark and 1280-pixel light layouts. Screenshots are in the local `output/playwright/domain-*` files.
+- This publication changes distribution and documentation. Physical LoRa transport, regional validation, pairing and safeguards against unwanted tracking remain open. No field interoperability, emergency service or public tracking network is claimed.
+
 ## Remaining checks
 
 The M0 tooling plan also remains open. Workspace currently uses pnpm and Node scripts. The proposed Nx project graph and repository-specific agent workflows have not been implemented or verified.
