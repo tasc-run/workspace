@@ -9,10 +9,19 @@ Use Node.js 22.23.4 or newer, pnpm, GitHub CLI signed in to github.com as an act
 | `pnpm github:bootstrap` | Preview the additive plan, including missing public repositories. Append `--apply` to execute. Populate sources through reviewed Git commits. |
 | `pnpm github:sync` | Preview missing metadata on existing repositories. Append `--apply` to fill empty values, enable private reporting and community Discussions, add topics and add labels. |
 | `pnpm github:assets` | Rebuild local generated files in Workspace, Web and the community profile from [the design system](../../design-system/README.md). Review all three diffs before publishing. |
+| `pnpm github:contributors` | Preview the GitHub commit credits for all nine projects. `--apply` writes local files only. `--check` fails on drift and runs as part of `github:verify`. |
 | `pnpm github:verify` | Compare repository homepages, published READMEs, docs and profile assets with local files. Check the badge, avatar, ordered pins, category names, welcome post and nine social previews. Verify canonical links and wordmarks on the main site, all nine project pages, both simulator modes, docs and lab, plus the old docs path and www redirect. A nonzero exit means missing data, drift or access failure. |
 | `node tools/github/roadmap.mjs` | Check the curated issue set. Entries with published numbers are matched by exact URL. Use `--apply` only for reviewed new entries, record each returned number before another run. |
 
 The public email is only compared with the configured address. No command changes public email, DNS, a personal profile, project visibility, existing differing labels, nonempty descriptions or unrelated topics. All changes to existing values need review. The live checks target github.com and verify the numeric organization identity. Read the full console result after an interrupted run and reconcile any writes before retrying.
+
+## Contributor credits
+
+Before a release, run `pnpm github:contributors` from Workspace with all sibling repositories checked out. The command reads every page of the public contributor lists on GitHub, keeps user handles in alphabetical order and skips bots and anonymous records. GitHub may take time to attribute a new commit. Recheck a missing handle before updating.
+
+Review the proposed names, then run `pnpm github:contributors --apply`. Review the marked blocks in each changed `CONTRIBUTORS.md` and the Web snapshot in `src/data/contributors.json`. Submit changes in the affected repositories. The Astro build reads the snapshot offline. No user lookup runs in a visitor’s browser.
+
+Keep acknowledgements for [testing, design and review](https://github.com/tasc-run/.github/blob/main/CONTRIBUTING.md#recognition) outside the `tasc:credits` markers. The refresh preserves these sections. Publish a name only with the contributor’s permission.
 
 ## Main branch policy
 

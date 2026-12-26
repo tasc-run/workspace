@@ -12,6 +12,22 @@ const assets = config('assets');
 const community = '../.github/';
 const hasCommunity = existsSync(resolve(root, community));
 
+test('each checked-out project links its contributor guide and credits', () => {
+  for (const { name } of repos) {
+    const directory = '../' + name + '/';
+    if (!existsSync(resolve(root, directory))) continue;
+    const readme = read(directory + 'README.md').toString();
+    const guide = read(directory + 'CONTRIBUTORS.md').toString();
+    assert.ok(readme.includes('[Contributors](CONTRIBUTORS.md)'), name);
+    assert.ok(guide.includes('https://github.com/tasc-run/' + name + '/graphs/contributors'), name);
+    assert.ok(guide.includes('https://tasc.run/contributors/'), name);
+    assert.match(guide, /## First contribution[\s\S]*```sh[\s\S]*## Share your work/);
+    for (const [, path] of guide.matchAll(/\]\(([^)# ]+)/g)) {
+      if (!path.startsWith('https://')) assert.ok(existsSync(resolve(root, directory, path)), name + '/' + path);
+    }
+  }
+});
+
 test('organization identity and repository metadata agree', () => {
   const org = config('organization');
   assert.equal(org.login, 'tasc-run');

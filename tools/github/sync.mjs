@@ -64,7 +64,7 @@ for (const target of repos) {
     else if (!equal(seen.get(label),[color,description])) change([name,label,seen.get(label),[color,description]],null,false)
   }
   if (mode === 'verify') {
-    for (const file of ['README.md','docs/index.md',...(name === '.github' ? ['profile/README.md',...config('assets').profile.map(a=>'profile/assets/'+a+'.svg')] : [])]) {
+    for (const file of ['README.md','CONTRIBUTORS.md','docs/index.md',...(name === '.github' ? ['CONTRIBUTING.md','profile/README.md',...config('assets').profile.map(a=>'profile/assets/'+a+'.svg')] : [])]) {
       const remote = api(path + '/contents/' + file)
       const local = readFileSync(new URL('../../../' + name + '/' + file,import.meta.url))
       if (!Buffer.from(remote.content,'base64').equals(local)) change([name,file,'remote differs'],null,false)
