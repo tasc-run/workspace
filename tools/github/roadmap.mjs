@@ -18,8 +18,17 @@ export function roadmap(args, api = github, log = console.log, config = issues) 
   if (args.length > 1 || (args.length && args[0] !== '--apply')) throw Error('Usage: node tools/github/roadmap.mjs [--apply]');
   const seen = new Set();
   const plans = config.map(({ repo, key, number, title, labels, body }) => {
-    if (!['core', 'specs', 'link'].includes(repo) || seen.has(repo)) throw Error('Unexpected or duplicate target');
-    seen.add(repo);
+    if (!['core', 'specs', 'link', 'find', 'gateway'].includes(repo) ||
+        typeof key !== 'string' || !/^[a-z0-9-]+$/.test(key) || typeof title !== 'string' || !normalize(title)) {
+      throw Error('Unexpected target');
+    }
+    const identifiers = ['key/' + key, 'title/' + normalize(title)];
+    if (number !== undefined) identifiers.push('number/' + number);
+    for (const id of identifiers) {
+      const target = repo + '/' + id;
+      if (seen.has(target)) throw Error('Unexpected duplicate target: ' + target);
+      seen.add(target);
+    }
     const name = 'tasc-run/' + repo;
     const path = 'repos/' + name;
     const live = api(path);

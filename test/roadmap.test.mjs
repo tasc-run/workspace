@@ -9,15 +9,22 @@ const unpublished = config.map(({ number, ...entry }) => entry);
 function fixture() {
   const created = new Map();
   const api = (path, body) => {
-    const [, org, repo, endpoint] = path.split('/');
+    const [, org, repo, endpoint, number] = path.split('/');
     if (!endpoint) return { full_name: org + '/' + repo, owner: { id: 372914986 }, visibility: 'public', has_issues: true, permissions: { push: true } };
-    if (path.endsWith('/issues/1')) return { ...created.get(repo)?.[0], number: 1, html_url: 'https://github.com/tasc-run/' + repo + '/issues/1' };
-    if (endpoint.startsWith('labels?')) return ['architecture', 'rfc', 'hardware', 'firmware', 'companion'].map(name => ({ name }));
+    if (number) return created.get(repo)?.find(issue => issue.number === Number(number));
+    if (endpoint.startsWith('labels?')) {
+      const labels = JSON.parse(readFileSync(new URL('../tools/github/labels.config.json', import.meta.url)));
+      return Object.keys(labels).map(name => ({ name }));
+    }
     if (endpoint.startsWith('issues?state=all')) return created.get(repo) ?? [];
     assert.equal(endpoint, 'issues');
-    assert.ok(body && !created.has(repo));
-    created.set(repo, [body]);
-    return body;
+    assert.ok(body);
+    const list = created.get(repo) ?? [];
+    const id = list.length + 1;
+    const issue = { ...body, number: id, html_url: 'https://github.com/tasc-run/' + repo + '/issues/' + id };
+    list.push(issue);
+    created.set(repo, list);
+    return issue;
   };
   return { created, api };
 }
@@ -27,11 +34,12 @@ test('preview is read-only and apply preserves closed or renamed issues', () => 
   roadmap([], api, () => {}, unpublished);
   assert.equal(created.size, 0);
   roadmap(['--apply'], api, () => {}, unpublished);
-  assert.equal(created.size, 3);
+  assert.equal([...created.values()].flat().length, unpublished.length);
   Object.assign(created.get('core')[0], { title: 'Edited title', state: 'closed' });
   const issue = created.get('specs')[0];
   Object.assign(issue, { body: '', title: '  ' + issue.title.toUpperCase() });
-  roadmap(['--apply'], api, () => {});
+  roadmap(['--apply'], api, () => {}, unpublished);
+  assert.equal([...created.values()].flat().length, unpublished.length);
   assert.equal(created.get('core')[0].title, 'Edited title');
 });
 
@@ -47,13 +55,41 @@ test('reject unsafe or ambiguous targets before writing', () => {
 
 test('canonical issue links override stale lists and never fall back to creation', () => {
   const { created, api } = fixture();
-  for (const entry of config) created.set(entry.repo, [entry]);
+  const published = config.filter(entry => entry.number);
+  for (const entry of published) {
+    const issue = { ...entry, html_url: 'https://github.com/tasc-run/' + entry.repo + '/issues/' + entry.number };
+    created.set(entry.repo, [...(created.get(entry.repo) ?? []), issue]);
+  }
   const direct = (path, body) => {
     assert.equal(body, undefined);
     assert.ok(!path.includes('?'));
     return api(path);
   };
-  roadmap(['--apply'], direct, () => {});
-  created.set('core', [{ title: 'Unrelated issue' }]);
-  assert.throws(() => roadmap(['--apply'], direct), /Unexpected issue/);
+  roadmap(['--apply'], direct, () => {}, published);
+  created.get('core')[0].title = 'Unrelated issue';
+  assert.throws(() => roadmap(['--apply'], direct, () => {}, published), /Unexpected issue/);
+});
+
+test('one project can host multiple tasks without duplicate markers, titles or numbers', () => {
+  const { api, created } = fixture();
+  const first = unpublished[0];
+  const second = { ...first, key: 'other-task', title: 'Another scoped task' };
+  for (const collision of [{ key: first.key }, { title: '  ' + first.title.toUpperCase() }]) {
+    assert.throws(() => roadmap(['--apply'], api, () => {}, [first, { ...second, ...collision }]), /duplicate/);
+    assert.equal(created.size, 0);
+  }
+  roadmap(['--apply'], api, () => {}, [first, second]);
+  assert.equal(created.get(first.repo).length, 2);
+  assert.throws(() => roadmap([], api, () => {}, [{ ...first, number: 1 }, { ...second, number: 1 }]), /duplicate/);
+});
+
+test('help requests give contributors a runnable check and a support channel', () => {
+  const tasks = config.filter(entry => entry.labels.includes('help wanted'));
+  assert.ok(tasks.length);
+  for (const { body, repo } of tasks) {
+    assert.ok(body.includes('git clone https://github.com/tasc-run/' + repo + '.git'));
+    assert.match(body, /## Acceptance check\n\n- \[ \]/);
+    assert.ok(body.includes('https://github.com/orgs/tasc-run/discussions/categories/developer-support'));
+    assert.match(body, /node --test|go test/);
+  }
 });

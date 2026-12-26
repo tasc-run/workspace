@@ -15,6 +15,14 @@ Use Node.js 22.23.4 or newer, pnpm, GitHub CLI signed in to github.com as an act
 
 The public email is only compared with the configured address. No command changes public email, DNS, a personal profile, project visibility, existing differing labels, nonempty descriptions or unrelated topics. All changes to existing values need review. The live checks target github.com and verify the numeric organization identity. Read the full console result after an interrupted run and reconcile any writes before retrying.
 
+## Help wanted
+
+Keep the [roadmap configuration](roadmap.config.json) aligned with the [public project](https://github.com/orgs/tasc-run/projects/1). A repository can have several tasks. Give each a distinct key, title and issue number within that repository. Check open and closed issues before adding a new entry. Run the exact instructions from a clean clone and include the expected result, the scope of the change and a link to [Developer support](https://github.com/orgs/tasc-run/discussions/categories/developer-support).
+
+Run `node tools/github/roadmap.mjs` to preview. The tool checks all targets before writing. Run `--apply` only for reviewed new entries, then save the actual numbers from GitHub immediately and rerun the preview. It must report every item as unchanged. Published entries use their canonical URLs. The tool leaves existing issues, labels and project fields alone.
+
+Add the issue URL to the project, record the subsystem and set the hardware target to **Host only** for host exercises. Check the [Contributors page](https://tasc.run/contributors/#start), organization profile and Specs roadmap when tasks change. Use `help wanted` to invite contributions. Reserve `good first issue` for tasks with a confirmed helper under the [governance rules](https://github.com/tasc-run/.github/blob/main/GOVERNANCE.md#review-and-accountability).
+
 ## Contributor credits
 
 Before a release, run `pnpm github:contributors` from Workspace with all sibling repositories checked out. The command reads every page of the public contributor lists on GitHub, keeps user handles in alphabetical order and skips bots and anonymous records. GitHub may take time to attribute a new commit. Recheck a missing handle before updating.
