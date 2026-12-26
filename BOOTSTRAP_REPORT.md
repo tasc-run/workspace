@@ -730,7 +730,25 @@ The [contributors directory](https://tasc.run/contributors/) is live. The homepa
 
 - All 469 local tests passed, along with twelve cartridge vectors and the shared asset checks. Repeating the credits check reported no differences. Published GitHub verification reported zero writes and zero drift. Signed-out requests confirmed all nine rendered READMEs and guides, the GitHub contributor graphs, the organization profile link and the recognition guide.
 - [Find CI](https://github.com/tasc-run/find/actions/runs/51934251008) and the [Web deployment](https://github.com/tasc-run/web/actions/runs/51934272208) passed. The independent production check matched 105 files. Chrome followed the home link at 320, 390, 1024 and 1280 pixels. Directory checks at 320, 390, 768 and 1280 pixels covered the nine guides, in-page links, Explore, light and dark themes and horizontal overflow. Local screenshots are in `output/playwright/*contrib-live-*.png` and `output/playwright/tasks-live-*.png`.
-- The [Core workflow](https://github.com/tasc-run/core/actions/runs/51934248792) also runs on documentation pushes. Its simulator, font and Notes steps passed. The firmware and QEMU stages were pending at the publication check. The Core change touches only README.md and CONTRIBUTORS.md.
+- The [Core workflow](https://github.com/tasc-run/core/actions/runs/51934248792) finished successfully, including the firmware and QEMU stages that were pending at the first publication check. The Core change touches only README.md and CONTRIBUTORS.md.
+
+## Contributor campaign, 26 December 2026
+
+Published four [help wanted issues](https://github.com/search?q=org%3Atasc-run+is%3Aissue+is%3Aopen+label%3A%22help+wanted%22&type=issues) after checking existing issues and pull requests. All four were open and unassigned at publication. Each gives setup commands, source links, acceptance criteria and a route to [Developer support](https://github.com/orgs/tasc-run/discussions/categories/developer-support). We reserved `good first issue` for work with confirmed mentoring.
+
+| Issue | Contribution | Baseline from a clean public clone |
+| --- | --- | --- |
+| [Core #3](https://github.com/tasc-run/core/issues/3) | Check three invalid UTC separators in Rust and Go | 1 Rust and 1 Go test passed |
+| [Core #4](https://github.com/tasc-run/core/issues/4) | Test HTTP 404 before compiling either WebAssembly Core | 14 tests passed |
+| [Find #1](https://github.com/tasc-run/find/issues/1) | Explain the 899 and 900 second expiry boundary with synthetic packets | 7 tests passed |
+| [Gateway #1](https://github.com/tasc-run/gateway/issues/1) | Test the order of five unknown records with an empty remote inventory | 3 tests passed |
+
+These are baseline results. The requested changes are open for contributors. All four tasks run on a computer without a board or radio.
+
+- The GitHub integration denied issue creation. The authenticated CLI created the issues after a duplicate check. The CLI lacked Projects access, so the signed-in GitHub web interface was used to add the four issues to [Tasc — Roadmap](https://github.com/orgs/tasc-run/projects/1). A reload confirmed `Ready`, the matching subsystem and `Host only` on each row. The three earlier entries were preserved.
+- [Workspace](https://github.com/tasc-run/workspace/commit/bf73e1c) now distinguishes multiple tasks in the same repository. Repeating the roadmap dry run reported all seven issues unchanged. GitHub verification found no drift and made no writes across nine repositories.
+- Signed-out checks found all four issues in public search, on the [organization profile](https://github.com/tasc-run), in the [Specs roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md) and on the [Contributors page](https://tasc.run/contributors/#start). All 472 local tests passed. The [Web deployment](https://github.com/tasc-run/web/actions/runs/51939440359) succeeded and the live check matched 105 files. Browser checks followed the homepage to the tasks at 320, 390, 768 and 1280 pixels across light and dark themes. All four issue links were present with no horizontal overflow or page errors.
+- The local outreach kit includes six drafts and a one-page handout in PDF and HTML. No external announcements or direct invitations were sent. Check each community's posting rules and current issue availability before sharing.
 
 ## Remaining checks
 
